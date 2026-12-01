@@ -1,4 +1,5 @@
 from pathlib import Path
+import inspect
 import pprint
 
 from maltoolbox.language import LanguageGraph
@@ -12,6 +13,11 @@ from malsim import (
 )
 
 from malsim.policies import DecisionAgent
+from technique_mapper import export_mapping_table
+from attack_graph_exporter import (
+    snapshot_attack_graph,
+    export_attack_graph_images,
+)
 
 
 # ============================================================
@@ -75,16 +81,22 @@ ATTACK_PATH = [
     # ATLAS - Collection
     # --------------------------------------------------------
 
-    # AML.T0035
+    # AML.T0035 - attempt (internal in the new MAL)
     "CGMArtifact:aiArtifactCollection",
 
+    # AML.T0035 - AI Artifact Collection (defences act here)
+    "CGMArtifact:aiArtifactCollectionSuccess",
+
 
     # --------------------------------------------------------
-    # ATLAS - AI Attack Staging
+    # ATLAS - AI Attack Adaptation
     # --------------------------------------------------------
 
-    # AML.T0043
+    # AML.T0043 - attempt (internal in the new MAL)
     "AdversarialCGMReading:craftAdversarialData",
+
+    # AML.T0043 - Craft Adversarial Data (defences act here)
+    "AdversarialCGMReading:craftAdversarialDataSuccess",
 
 
     # --------------------------------------------------------
@@ -105,11 +117,22 @@ ATTACK_PATH = [
 
 
     # --------------------------------------------------------
+    # Internal step (new MAL): the model is only evaded when
+    # the manipulated channel carries the crafted reading
+    # --------------------------------------------------------
+
+    "BGMSBluetoothChannel:adversarialDataInjection",
+
+
+    # --------------------------------------------------------
     # ATLAS - Impact
     # --------------------------------------------------------
 
-    # AML.T0015
+    # AML.T0015 - attempt (internal in the new MAL)
     "BGMSGlucoseModel:evadeAIModel",
+
+    # AML.T0015 - Evade AI Model (defences act here)
+    "BGMSGlucoseModel:evadeAIModelSuccess",
 
 
     # AML.T0048.000
@@ -122,7 +145,14 @@ ATTACK_PATH = [
 
 AUXILIARY_STEPS = {
     "BGMSBluetoothChannel:"
-    "attemptTransmittedDataManipulation"
+    "attemptTransmittedDataManipulation",
+
+    # New MAL: hidden attempt steps and the evasion join step.
+    # The technique (user info, defences) is on the ...Success node.
+    "CGMArtifact:aiArtifactCollection",
+    "AdversarialCGMReading:craftAdversarialData",
+    "BGMSBluetoothChannel:adversarialDataInjection",
+    "BGMSGlucoseModel:evadeAIModel",
 }
 
 
@@ -173,7 +203,7 @@ def create_model(
     )
 
     bgms_os = model.add_asset(
-        "BGMSMobileOS",
+        "AITrafficInterceptionOS",
         "BGMSSmartphoneOS"
     )
 
@@ -206,7 +236,7 @@ def create_model(
     # ========================================================
 
     bluetooth_channel = model.add_asset(
-        "BGMSBluetoothChannel",
+        "ManipulableDataChannel",
         "BGMSBluetoothChannel"
     )
 
@@ -352,6 +382,9 @@ class BGMSAttacker(DecisionAgent):
             ATTACK_PATH
         )
 
+        # Report a stall only once (see get_next_action)
+        self.stalled = False
+
 
     def get_next_action(
         self,
@@ -412,6 +445,14 @@ class BGMSAttacker(DecisionAgent):
         # DEBUG
         # ----------------------------------------------------
 
+        # A blocked path is reported once; afterwards the
+        # attacker waits until the step limit ends the run.
+        if self.stalled:
+            return None
+
+        self.stalled = True
+
+
         print("\n" + "=" * 70)
 
         print(
@@ -467,6 +508,59 @@ class BGMSAttacker(DecisionAgent):
         )
 
         return None
+
+
+# ============================================================
+# RUN SIMULATION WITH A STEP LIMIT
+# ============================================================
+#
+# A blocked attacker still has an action surface, so malsim
+# never considers it finished. run_simulation() only accepts
+# max_steps from malsim 3.2.1 on; for older 3.x versions the
+# same loop is run here with a step limit.
+
+def run_bounded_simulation(simulator, max_steps):
+
+    if "max_steps" in inspect.signature(run_simulation).parameters:
+
+        return run_simulation(
+            simulator,
+            max_steps=max_steps
+        )
+
+    agents = simulator.agent_settings
+    agent_actions = {}
+
+    states = simulator.reset()
+    iteration = 0
+
+    while not simulator.done() and iteration < max_steps:
+
+        actions = {}
+
+        for agent_name, agent_config in agents.items():
+
+            decision_agent = agent_config.agent
+
+            if decision_agent is None:
+                continue
+
+            agent_action = decision_agent.get_next_action(
+                states[agent_name]
+            )
+
+            if agent_action:
+                actions[agent_name] = [agent_action]
+                agent_actions.setdefault(agent_name, []).append(
+                    agent_action
+                )
+
+        states = simulator.step(actions)
+        iteration += 1
+
+    print(f"Simulation over after {iteration} steps.")
+
+    return agent_actions
 
 
 # ============================================================
@@ -598,6 +692,9 @@ def main():
     # 5. Configure attacker
     # --------------------------------------------------------
 
+    # Capture the original MAL dependency graph before simulation.
+    graph_snapshot = snapshot_attack_graph(attack_graph)
+
     attacker = AttackerSettings(
 
         name="BGMS_URET_Attacker",
@@ -654,8 +751,11 @@ def main():
     print("=" * 70)
 
 
-    actions = run_simulation(
-        simulator
+    # One step per path entry is enough; the limit also ends
+    # the run when an enabled defence blocks the path.
+    actions = run_bounded_simulation(
+        simulator,
+        max_steps=len(ATTACK_PATH) + 2
     )
 
 
@@ -733,6 +833,30 @@ def main():
     user_harm = (
         "BGMSClinicalImpact:userHarm"
         in performed
+    )
+
+
+    # --------------------------------------------------------
+    # Export ATT&CK / ATLAS mapping table
+    # --------------------------------------------------------
+
+    export_mapping_table(
+        attack_graph,
+        performed,
+        ENTRY_POINT,
+        ATTACK_PATH,
+        AUXILIARY_STEPS,
+        scenario_name=Path(__file__).stem,
+    )
+
+    # Export full and scenario-focused MAL graphs with simulation results.
+    export_attack_graph_images(
+        graph_snapshot,
+        performed,
+        ENTRY_POINT,
+        ATTACK_PATH,
+        AUXILIARY_STEPS,
+        scenario_name=Path(__file__).stem,
     )
 
 

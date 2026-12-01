@@ -1,5 +1,12 @@
 from pathlib import Path
+import inspect
 import pprint
+
+from technique_mapper import export_mapping_table
+from attack_graph_exporter import (
+    snapshot_attack_graph,
+    export_attack_graph_images,
+)
 
 from maltoolbox.language import LanguageGraph
 from maltoolbox.model import Model
@@ -110,11 +117,14 @@ ATTACK_PATH = [
 
 
     # --------------------------------------------------------
-    # ATLAS - AI Attack Staging
+    # ATLAS - AI Attack Adaptation
     # --------------------------------------------------------
 
-    # AML.T0043
+    # AML.T0043 - attempt (internal in the new MAL)
     "TamperedDICOM:craftAdversarialData",
+
+    # AML.T0043 - Craft Adversarial Data (defences act here)
+    "TamperedDICOM:craftAdversarialDataSuccess",
 
 
     # --------------------------------------------------------
@@ -135,11 +145,22 @@ ATTACK_PATH = [
 
 
     # --------------------------------------------------------
+    # Internal step (new MAL): the model is only evaded when
+    # the manipulated network carries the crafted DICOM
+    # --------------------------------------------------------
+
+    "HospitalImagingNetwork:adversarialDataInjection",
+
+
+    # --------------------------------------------------------
     # ATLAS - Impact
     # --------------------------------------------------------
 
-    # AML.T0015
+    # AML.T0015 - attempt (internal in the new MAL)
     "LungCancerScreeningModel:evadeAIModel",
+
+    # AML.T0015 - Evade AI Model (defences act here)
+    "LungCancerScreeningModel:evadeAIModelSuccess",
 
 
     # AML.T0048.000
@@ -156,6 +177,12 @@ AUXILIARY_STEPS = {
     "RaspberryPiBridge:physicalAccess",
     "HospitalImagingNetwork:"
     "attemptTransmittedDataManipulation",
+
+    # New MAL: hidden attempt steps and the evasion join step.
+    # The technique (user info, defences) is on the ...Success node.
+    "TamperedDICOM:craftAdversarialData",
+    "HospitalImagingNetwork:adversarialDataInjection",
+    "LungCancerScreeningModel:evadeAIModel",
 }
 
 
@@ -211,7 +238,7 @@ def create_model(lang_graph: LanguageGraph) -> Model:
     )
 
     raspberry_pi_os = model.add_asset(
-        "CTAttackOS",
+        "AIDataAccessOS",
         "RaspberryPiOS"
     )
 
@@ -226,7 +253,7 @@ def create_model(lang_graph: LanguageGraph) -> Model:
     )
 
     imaging_network = model.add_asset(
-        "CTImageNetwork",
+        "ManipulableDataChannel",
         "HospitalImagingNetwork"
     )
 
@@ -394,7 +421,7 @@ def create_model(lang_graph: LanguageGraph) -> Model:
     # --------------------------------------------------------
 
     imaging_network.add_associated_assets(
-        "targetModel",
+        "detector",
         {lung_cancer_model}
     )
 
@@ -424,6 +451,9 @@ class CTGANAttacker(DecisionAgent):
             "attack_path",
             ATTACK_PATH
         )
+
+        # Report a stall only once (see get_next_action)
+        self.stalled = False
 
 
     def get_next_action(
@@ -482,6 +512,14 @@ class CTGANAttacker(DecisionAgent):
         # ----------------------------------------------------
         # Debug information if path stalls
         # ----------------------------------------------------
+
+        # A blocked path is reported once; afterwards the
+        # attacker waits until the step limit ends the run.
+        if self.stalled:
+            return None
+
+        self.stalled = True
+
 
         print("\n" + "=" * 70)
 
@@ -542,6 +580,59 @@ class CTGANAttacker(DecisionAgent):
         )
 
         return None
+
+
+# ============================================================
+# RUN SIMULATION WITH A STEP LIMIT
+# ============================================================
+#
+# A blocked attacker still has an action surface, so malsim
+# never considers it finished. run_simulation() only accepts
+# max_steps from malsim 3.2.1 on; for older 3.x versions the
+# same loop is run here with a step limit.
+
+def run_bounded_simulation(simulator, max_steps):
+
+    if "max_steps" in inspect.signature(run_simulation).parameters:
+
+        return run_simulation(
+            simulator,
+            max_steps=max_steps
+        )
+
+    agents = simulator.agent_settings
+    agent_actions = {}
+
+    states = simulator.reset()
+    iteration = 0
+
+    while not simulator.done() and iteration < max_steps:
+
+        actions = {}
+
+        for agent_name, agent_config in agents.items():
+
+            decision_agent = agent_config.agent
+
+            if decision_agent is None:
+                continue
+
+            agent_action = decision_agent.get_next_action(
+                states[agent_name]
+            )
+
+            if agent_action:
+                actions[agent_name] = [agent_action]
+                agent_actions.setdefault(agent_name, []).append(
+                    agent_action
+                )
+
+        states = simulator.step(actions)
+        iteration += 1
+
+    print(f"Simulation over after {iteration} steps.")
+
+    return agent_actions
 
 
 # ============================================================
@@ -672,6 +763,9 @@ def main():
     # 5. Configure attacker
     # --------------------------------------------------------
 
+    # Capture the original MAL dependency graph before simulation.
+    graph_snapshot = snapshot_attack_graph(attack_graph)
+
     attacker = AttackerSettings(
 
         name="CT_GAN_Attacker",
@@ -724,8 +818,11 @@ def main():
     print("=" * 70)
 
 
-    actions = run_simulation(
-        simulator
+    # One step per path entry is enough; the limit also ends
+    # the run when an enabled defence blocks the path.
+    actions = run_bounded_simulation(
+        simulator,
+        max_steps=len(ATTACK_PATH) + 2
     )
 
 
@@ -797,6 +894,30 @@ def main():
     user_harm = (
         "ClinicalImpact:userHarm"
         in performed
+    )
+
+
+    # --------------------------------------------------------
+    # Export ATT&CK / ATLAS mapping table
+    # --------------------------------------------------------
+
+    export_mapping_table(
+        attack_graph,
+        performed,
+        ENTRY_POINT,
+        ATTACK_PATH,
+        AUXILIARY_STEPS,
+        scenario_name=Path(__file__).stem,
+    )
+
+    # Export full and scenario-focused MAL graphs with simulation results.
+    export_attack_graph_images(
+        graph_snapshot,
+        performed,
+        ENTRY_POINT,
+        ATTACK_PATH,
+        AUXILIARY_STEPS,
+        scenario_name=Path(__file__).stem,
     )
 
 
