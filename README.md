@@ -86,7 +86,7 @@ source .venv-atlas/bin/activate
 Then run the simulation:
 
 ```bash
-python atlas_simulation.py
+python atlaslang.py
 ```
 
 The simulation script loads the MAL language definitions, creates the corresponding MAL model and attack graph, and executes the configured attack scenario.
