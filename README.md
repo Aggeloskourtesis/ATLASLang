@@ -61,8 +61,13 @@ Install all required packages from `requirements.txt`:
 ```bash
 python -m pip install -r requirements.txt
 ```
+Install Graphviz to generate images of the attack graphs:
 
-This installs the Python dependencies required by the project, including the MAL-related packages used to create and simulate the models.
+```bash
+sudo apt install graphviz
+```
+
+These commands installs the Python dependencies required by the project, including the MAL-related packages used to create and simulate the models.
 
 You can verify the installed packages with:
 
