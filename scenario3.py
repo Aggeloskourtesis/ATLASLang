@@ -924,6 +924,8 @@ def main():
         ATTACK_PATH,
         AUXILIARY_STEPS,
         scenario_name=Path(__file__).stem,
+        # actual defence states of this run (colours the graph)
+        simulator=simulator,
     )
 
 
