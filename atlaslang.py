@@ -1,4 +1,5 @@
 from pathlib import Path
+import inspect
 import pprint
 
 from maltoolbox.language import LanguageGraph
@@ -11779,6 +11780,8 @@ class CaseStudyAttacker(DecisionAgent):
             "UNKNOWN"
         )
 
+        self.stalled = False
+
 
     def get_next_action(
         self,
@@ -11841,7 +11844,17 @@ class CaseStudyAttacker(DecisionAgent):
 
         # ----------------------------------------------------
         # Path stalled
+        #
+        # With defences enabled in atlaslang.mal this is the
+        # expected outcome (the defence blocks the next step).
+        # Report it once and stop this attacker; the other
+        # case studies keep running.
         # ----------------------------------------------------
+
+        if self.stalled:
+            return None
+
+        self.stalled = True
 
         print("\n" + "=" * 70)
 
@@ -11882,10 +11895,93 @@ class CaseStudyAttacker(DecisionAgent):
         print("=" * 70)
 
 
-        raise RuntimeError(
-            f"{self.case_id} stalled at: "
-            f"{next_step}"
+        print(
+            f"[{self.case_id}] BLOCKED / STALLED at: {next_step}"
         )
+
+        return None
+
+
+# ============================================================
+# ADAPT PATHS TO THE DEFENCE STRUCTURE OF atlaslang.mal
+# ============================================================
+#
+# In atlaslang.mal every defended technique X is modelled as
+#
+#     | X @hidden -> XSuccess      (attempt; links from other assets)
+#     & XSuccess                   (the technique; defences block it)
+#
+# and a ManipulableDataChannel only evades the model through
+#
+#     & transmittedDataManipulation +> adversarialDataInjection
+#
+# The case-study paths name X; the attacker must also perform
+# XSuccess (and adversarialDataInjection) before the next step
+# appears. The goal becomes XSuccess, so a blocked technique is
+# not reported as reached.
+
+GUARD_SUFFIX = "Success"
+
+
+_NODE_NAMES = {}
+
+
+def node_exists(attack_graph, full_name):
+
+    # one lookup set per attack graph (get_node_by_full_name is slow
+    # for names that do not exist)
+    names = _NODE_NAMES.get(id(attack_graph))
+
+    if names is None:
+        names = {
+            node.full_name
+            for node in attack_graph.nodes.values()
+        }
+        _NODE_NAMES[id(attack_graph)] = names
+
+    return full_name in names
+
+
+def guard_nodes_after(attack_graph, step):
+
+    asset, _, step_name = step.partition(":")
+
+    extra = []
+
+    if node_exists(attack_graph, step + GUARD_SUFFIX):
+        extra.append(step + GUARD_SUFFIX)
+
+    if (
+        step_name == "transmittedDataManipulation"
+        and node_exists(attack_graph, f"{asset}:adversarialDataInjection")
+    ):
+        extra.append(f"{asset}:adversarialDataInjection")
+
+    return extra
+
+
+def adapt_case_to_mal(attack_graph, case_config):
+
+    entry_point = case_config["entry_point"]
+
+    adapted = []
+
+    for step in [entry_point, *case_config["path"]]:
+
+        if step != entry_point:
+            adapted.append(step)
+
+        for extra in guard_nodes_after(attack_graph, step):
+
+            if extra not in adapted and extra not in case_config["path"]:
+                adapted.append(extra)
+
+    case_config["path"] = adapted
+
+    goal = case_config["goal"]
+
+    if node_exists(attack_graph, goal + GUARD_SUFFIX):
+        case_config["goal"] = goal + GUARD_SUFFIX
 
 
 # ============================================================
@@ -11981,6 +12077,62 @@ def create_attacker(
                 case_config["path"],
         }
     )
+
+
+# ============================================================
+# RUN SIMULATION WITH A STEP LIMIT
+# ============================================================
+#
+# A blocked attacker still has an action surface, so malsim
+# never considers it finished. run_simulation() only accepts
+# max_steps from malsim 3.2.1 on; for older 3.x versions the
+# same loop is run here with a step limit.
+
+def run_bounded_simulation(simulator, max_steps):
+
+    if "max_steps" in inspect.signature(run_simulation).parameters:
+
+        return run_simulation(
+            simulator,
+            max_steps=max_steps
+        )
+
+    agents = simulator.agent_settings
+    agent_actions = {}
+
+    states = simulator.reset()
+    iteration = 0
+
+    while not simulator.done() and iteration < max_steps:
+
+        print(f"Iteration {iteration}")
+
+        actions = {}
+
+        for agent_name, agent_config in agents.items():
+
+            decision_agent = agent_config.agent
+
+            if decision_agent is None:
+                continue
+
+            agent_action = decision_agent.get_next_action(
+                states[agent_name]
+            )
+
+            if agent_action:
+                actions[agent_name] = [agent_action]
+                agent_actions.setdefault(agent_name, []).append(
+                    agent_action
+                )
+
+        states = simulator.step(actions)
+        iteration += 1
+        print("---")
+
+    print(f"Simulation over after {iteration} steps.")
+
+    return agent_actions
 
 
 # ============================================================
@@ -12093,7 +12245,7 @@ def print_result(
     else:
 
         print(
-            f"[FAILED] "
+            f"[FAILED / BLOCKED] "
             f"{case_id} goal was not reached."
         )
 
@@ -12162,6 +12314,18 @@ def main():
     print(
         "Attack graph generated successfully."
     )
+
+
+    # ========================================================
+    # 4a. ADD THE GUARD NODES OF atlaslang.mal TO THE PATHS
+    # ========================================================
+
+    for config in CASE_STUDIES.values():
+
+        adapt_case_to_mal(
+            attack_graph,
+            config
+        )
 
 
     # ========================================================
@@ -12250,8 +12414,16 @@ def main():
     print("=" * 70)
 
 
-    actions = run_simulation(
-        simulator
+    # Every attacker needs at most one step per path entry;
+    # the bound also ends the run when a defence blocks a path.
+    max_steps = max(
+        len(config["path"])
+        for config in CASE_STUDIES.values()
+    ) + 2
+
+    actions = run_bounded_simulation(
+        simulator,
+        max_steps
     )
 
 

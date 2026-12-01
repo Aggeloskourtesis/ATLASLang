@@ -38,12 +38,18 @@ category AI {
         -> browser.driveByCompromise,
         nextAiSupplyChainCompromiseAISupplyChainModel.aiSupplyChainCompromise
         
-        | compromiseInfrastructure
-        user info: "AML.T0128 - Compromise Infrastructure"
+        | compromiseInfrastructure @hidden
+            -> compromiseInfrastructureSuccess
+
+        & compromiseInfrastructureSuccess
+            user info: "AML.T0128 - Compromise Infrastructure"
         -> deployedAgent.deployAIAgent
         
-        | centralizedAIServiceRequestRouting
-        user info: "AML.T0140 - Centralized AI Service Request Routing"
+        | centralizedAIServiceRequestRouting @hidden
+            -> centralizedAIServiceRequestRoutingSuccess
+
+        & centralizedAIServiceRequestRoutingSuccess
+            user info: "AML.T0140 - Centralized AI Service Request Routing"
         -> inferenceService.exfiltrationViaAIInferenceAPI,
         infrastructurePrompt.llmPromptCrafting,
         aiServiceRequestMetadataSanitization
@@ -54,11 +60,11 @@ category AI {
         
         # m0016VulnerabilityScanning [Disabled]
         user info: "AML.M0016 - Vulnerability Scanning"
-        -> compromiseInfrastructure
+        -> compromiseInfrastructureSuccess
         
         # m0042ThreatIntelligenceProgram [Disabled]
         user info: "AML.M0042 - Threat Intelligence Program"
-        -> centralizedAIServiceRequestRouting
+        -> centralizedAIServiceRequestRoutingSuccess
         
     }
     
@@ -73,21 +79,27 @@ category AI {
     
     asset AIServiceWebInterface {
         
-        | aiServiceWebInterface
-        user info: "AML.T0114 - AI Service Web Interface"
+        | aiServiceWebInterface @hidden
+            -> aiServiceWebInterfaceSuccess
+
+        & aiServiceWebInterfaceSuccess
+            user info: "AML.T0114 - AI Service Web Interface"
         -> exfiltrationTool.exfiltrationViaAIAgentToolInvocation
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging and Monitoring"
-        -> aiServiceWebInterface
+        -> aiServiceWebInterfaceSuccess
     }
     
     
     
     asset AIAttackSoftwareTool {
         
-        | generateMaliciousCommands
-        user info: "AML.T0102 - Generate Malicious Commands"
+        | generateMaliciousCommands @hidden
+            -> generateMaliciousCommandsSuccess
+
+        & generateMaliciousCommandsSuccess
+            user info: "AML.T0102 - Generate Malicious Commands"
         -> hostOS.dataFromLocalSystem,
         hermesReconAgent.autonomousReconnaissance,
         nextDevelopCapabilitiesAdversarialCapability.developCapabilities
@@ -101,19 +113,22 @@ category AI {
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> generateMaliciousCommands
+        -> generateMaliciousCommandsSuccess
         
         
         # m0022GenerativeAIModelAlignment [Disabled]
         user info: "AML.M0022 - Generative AI Model Alignment"
-        -> generateMaliciousCommands
+        -> generateMaliciousCommandsSuccess
     }
     
     asset AIBackendService extends Service {
         
         | applicationAccessToken
-        user info: "AML.T0091.000 - Use Alternate Authentication Material: Application Access Token"
-        +> aiApplication.aiEnabledProductOrService
+            +> applicationAccessTokenSuccess
+
+        & applicationAccessTokenSuccess
+            user info: "AML.T0091.000 - Use Alternate Authentication Material: Application Access Token"
+        -> aiApplication.aiEnabledProductOrService
         
         
         & exploitationForCredentialAccess
@@ -134,7 +149,7 @@ category AI {
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> applicationAccessToken
+        -> applicationAccessTokenSuccess
     }
     
     asset EnterpriseResourceDiscovery {
@@ -161,8 +176,11 @@ category AI {
     
     asset FraudulentAccount {
         
-        | establishAccounts
-        user info: "AML.T0021 - Establish Accounts"
+        | establishAccounts @hidden
+            -> establishAccountsSuccess
+
+        & establishAccountsSuccess
+            user info: "AML.T0021 - Establish Accounts"
         -> targetSystem.aiEnabledProductOrService,
         repositoryOS.dataFromInformationRepositories,
         evalPackageStaging.stageCapabilities,
@@ -171,32 +189,35 @@ category AI {
         nextStageCapabilitiesLLMStagedCapability.stageCapabilities,
         distillationProxy.aiServiceProxies
         
-        | impersonation
-        user info: "AML.T0073 - Impersonation"
+        | impersonation @hidden
+            -> impersonationSuccess
+
+        & impersonationSuccess
+            user info: "AML.T0073 - Impersonation"
         -> impact.financialHarm,
         malwareHost.masquerading,
         capability.developCapabilities
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> establishAccounts
+        -> establishAccountsSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> establishAccounts
+        -> establishAccountsSuccess
         
         # m0042ThreatIntelligenceProgram [Disabled]
         user info: "AML.M0042 - Threat Intelligence Program"
-        -> impersonation
+        -> impersonationSuccess
     }
     
     asset HFOrganizationAccount extends FraudulentAccount {
         
-        | establishAccounts
+        & establishAccountsSuccess
         +> impersonation,
         masquerading
         
-        | impersonation
+        & impersonationSuccess
         +> repositoryModel.fullAIModelAccess
         
         | masquerading
@@ -207,28 +228,34 @@ category AI {
     
     asset ExposedApplicationTarget {
         
-        | exploitPublicFacingApplication
-        user info: "AML.T0049 - Exploit Public-Facing Application"
+        | exploitPublicFacingApplication @hidden
+            -> exploitPublicFacingApplicationSuccess
+
+        & exploitPublicFacingApplicationSuccess
+            user info: "AML.T0049 - Exploit Public-Facing Application"
         -> exploitationForCredentialAccess
         
         | unsecuredCredentials
         user info: "AML.T0055 - Unsecured Credentials"
         
-        | exploitationForCredentialAccess
-        user info: "AML.T0106 - Exploitation for Credential Access"
+        | exploitationForCredentialAccess @hidden
+            -> exploitationForCredentialAccessSuccess
+
+        & exploitationForCredentialAccessSuccess
+            user info: "AML.T0106 - Exploitation for Credential Access"
         
         # m0016VulnerabilityScanning [Disabled]
         user info: "AML.M0016 - Vulnerability Scanning"
-        -> exploitationForCredentialAccess
+        -> exploitationForCredentialAccessSuccess
         
         # m0039AIHoneypots [Disabled]
         user info: "AML.M0039 - AI Honeypots"
-        -> exploitPublicFacingApplication
+        -> exploitPublicFacingApplicationSuccess
         
         # m0042ThreatIntelligenceProgram [Disabled]
         user info: "AML.M0042 - Threat Intelligence Program"
-        -> exploitPublicFacingApplication,
-        exploitationForCredentialAccess
+        -> exploitPublicFacingApplicationSuccess,
+        exploitationForCredentialAccessSuccess
         
     }
     
@@ -243,84 +270,102 @@ category AI {
         nextEventTriggeredExecutionSoftwareExecutionHost.eventTriggeredExecution,
         nextUnsecuredCredentialsEnterpriseCompromiseTarget.unsecuredCredentials
         
-        | eventTriggeredExecution
-        user info: "AML.T0142 - Event Triggered Execution"
+        | eventTriggeredExecution @hidden
+            -> eventTriggeredExecutionSuccess
+
+        & eventTriggeredExecutionSuccess
+            user info: "AML.T0142 - Event Triggered Execution"
         -> nextImpersonationFraudulentAccount.impersonation
         
         # m0011RestrictLibraryLoading [Disabled]
         user info: "AML.M0011 - Restrict Library Loading"
-        -> eventTriggeredExecution
+        -> eventTriggeredExecutionSuccess
         
         # m0013CodeSigning [Disabled]
         user info: "AML.M0013 - Code Signing"
-        -> eventTriggeredExecution
+        -> eventTriggeredExecutionSuccess
         
     }
     
     asset FacialRecognitionSystem {
         
-        | aiEnabledProductOrService
-        user info: "AML.T0047 - AI-Enabled Product or Service"
+        | aiEnabledProductOrService @hidden
+            -> aiEnabledProductOrServiceSuccess
+
+        & aiEnabledProductOrServiceSuccess
+            user info: "AML.T0047 - AI-Enabled Product or Service"
         -> evadeAIModel
         
-        | evadeAIModel
-        user info: "AML.T0015 - Evade AI Model"
+        | evadeAIModel @hidden
+            -> evadeAIModelSuccess
+
+        & evadeAIModelSuccess
+            user info: "AML.T0015 - Evade AI Model"
         -> impact.financialHarm,
         account.impersonation
         
-        | erodeAIModelIntegrity
-        user info: "AML.T0031 - Erode AI Model Integrity"
+        | erodeAIModelIntegrity @hidden
+            -> erodeAIModelIntegritySuccess
+
+        & erodeAIModelIntegritySuccess
+            user info: "AML.T0031 - Erode AI Model Integrity"
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging"
-        -> aiEnabledProductOrService
+        -> aiEnabledProductOrServiceSuccess
         
         # m0003PredictiveAIModelHardening [Disabled]
         user info: "AML.M0003 - Predictive AI Model Hardening"
-        -> evadeAIModel,
-        erodeAIModelIntegrity
+        -> evadeAIModelSuccess,
+        erodeAIModelIntegritySuccess
         
         # m0006PredictiveAIEnsembles [Disabled]
         user info: "AML.M0006 - Predictive AI Ensembles"
-        -> evadeAIModel,
-        erodeAIModelIntegrity
+        -> evadeAIModelSuccess,
+        erodeAIModelIntegritySuccess
         
         # m0009PredictiveAIMultiSensorFusion [Disabled]
         user info: "AML.M0009 - Predictive AI Multi-Sensor Fusion"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0010PredictiveAIInputRestoration [Disabled]
         user info: "AML.M0010 - Predictive AI Input Restoration"
-        -> evadeAIModel,
-        erodeAIModelIntegrity
+        -> evadeAIModelSuccess,
+        erodeAIModelIntegritySuccess
         
         # m0015PredictiveAIAdversarialInputDetection [Disabled]
         user info: "AML.M0015 - Predictive AI Adversarial Input Detection"
-        -> evadeAIModel,
-        erodeAIModelIntegrity
+        -> evadeAIModelSuccess,
+        erodeAIModelIntegritySuccess
         
         # m0034DeepfakeDetection [Disabled]
         user info: "AML.M0034 - Deepfake Detection"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
     }
     
     
     asset AIUserExecution {
         
-        | userExecution
-        user info: "AML.T0011 - User Execution"
+        | userExecution @hidden
+            -> userExecutionSuccess
+
+        & userExecutionSuccess
+            user info: "AML.T0011 - User Execution"
         -> artifactCollection.aiArtifactCollection,
         commandTool.generateMaliciousCommands,
         executionHost.commandAndScriptingInterpreter,
         nextCyberCommunicationChannelAICyberCommunication.cyberCommunicationChannel,
         nextIndicatorRemovalAIArtifactRepository.indicatorRemoval
         
-        | maliciousPackage
-        user info: "AML.T0011.001 - User Execution: Malicious Package"
+        | maliciousPackage @hidden
+            -> maliciousPackageSuccess
+
+        & maliciousPackageSuccess
+            user info: "AML.T0011.001 - User Execution: Malicious Package"
         -> externalHarm.userHarm,
         deployedAgent.deployAIAgent
         
@@ -335,31 +380,31 @@ category AI {
         
         # m0011RestrictLibraryLoading [Disabled]
         user info: "AML.M0011 - Restrict Library Loading"
-        -> userExecution,
-        maliciousPackage
+        -> userExecutionSuccess,
+        maliciousPackageSuccess
         
         # m0013CodeSigning [Disabled]
         user info: "AML.M0013 - Code Signing"
-        -> maliciousPackage
+        -> maliciousPackageSuccess
         
         # m0014VerifyAIArtifacts [Disabled]
         user info: "AML.M0014 - Verify AI Artifacts"
-        -> userExecution
+        -> userExecutionSuccess
         
         # m0016VulnerabilityScanning [Disabled]
         user info: "AML.M0016 - Vulnerability Scanning"
-        -> userExecution,
-        maliciousPackage
+        -> userExecutionSuccess,
+        maliciousPackageSuccess
         
         # m0018UserTraining [Disabled]
         user info: "AML.M0018 - User Training"
-        -> userExecution,
-        maliciousPackage
+        -> userExecutionSuccess,
+        maliciousPackageSuccess
         
         # m0023AIBillOfMaterials [Disabled]
         user info: "AML.M0023 - AI Bill of Materials"
-        -> userExecution,
-        maliciousPackage
+        -> userExecutionSuccess,
+        maliciousPackageSuccess
     }
     
     asset AICyberCommunication {
@@ -370,13 +415,16 @@ category AI {
         compromisedHost.localAIAgent,
         nextCommandAndScriptingInterpreterSoftwareExecutionHost.commandAndScriptingInterpreter
         
-        | aiServiceAPI
-        user info: "AML.T0096 - AI Service API"
+        | aiServiceAPI @hidden
+            -> aiServiceAPISuccess
+
+        & aiServiceAPISuccess
+            user info: "AML.T0096 - AI Service API"
         
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> aiServiceAPI
+        -> aiServiceAPISuccess
     }
     
     
@@ -397,7 +445,10 @@ category AI {
         | userHarm
             user info: "AML.T0048.003 - External Harms: User Harm"
 
-        | aiIntellectualPropertyTheft
+        | aiIntellectualPropertyTheft @hidden
+            -> aiIntellectualPropertyTheftSuccess
+
+        & aiIntellectualPropertyTheftSuccess
             user info: "AML.T0048.004 - AI Intellectual Property Theft"
             -> adversarialSample.blackBoxTransfer,
             externalHarms,
@@ -406,15 +457,15 @@ category AI {
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> aiIntellectualPropertyTheft
+        -> aiIntellectualPropertyTheftSuccess
         
         # m0012EncryptSensitiveInformation [Disabled]
         user info: "AML.M0012 - Encrypt Sensitive Information"
-        -> aiIntellectualPropertyTheft
+        -> aiIntellectualPropertyTheftSuccess
         
         # m0017AIModelDistributionMethods [Disabled]
         user info: "AML.M0017 - AI Model Distribution Methods"
-        -> aiIntellectualPropertyTheft
+        -> aiIntellectualPropertyTheftSuccess
             
     }
     
@@ -422,8 +473,11 @@ category AI {
     asset AIResearchMaterial {
         
         
-        | searchOpenTechnicalDatabases
-        user info: "AML.T0000 - Search Open Technical Databases"
+        | searchOpenTechnicalDatabases @hidden
+            -> searchOpenTechnicalDatabasesSuccess
+
+        & searchOpenTechnicalDatabasesSuccess
+            user info: "AML.T0000 - Search Open Technical Databases"
         -> publicArtifacts.acquirePublicAIArtifacts,
         publicArtifacts.models,
         targetProduct.aiEnabledProductOrService,
@@ -435,29 +489,44 @@ category AI {
         user info: "AML.T0000.001 - Search Open Technical Databases: Pre-Print Repositories"
         -> trainingData.datasets
         
-        | scanDatabases
-        user info: "AML.T0000.003 - Search Open Technical Databases: Scan Databases"
+        | scanDatabases @hidden
+            -> scanDatabasesSuccess
+
+        & scanDatabasesSuccess
+            user info: "AML.T0000.003 - Search Open Technical Databases: Scan Databases"
         -> publicLLMApp.misconfiguredOrPubliclyExposedAIServices,
         publicExploit.exploits
             
-        | searchOpenAIVulnerabilityAnalysis
-        user info: "AML.T0001 - Search Open AI Vulnerability Analysis"
+        | searchOpenAIVulnerabilityAnalysis @hidden
+            -> searchOpenAIVulnerabilityAnalysisSuccess
+
+        & searchOpenAIVulnerabilityAnalysisSuccess
+            user info: "AML.T0001 - Search Open AI Vulnerability Analysis"
         -> searchVictimOwnedWebsites,
         publicLLMApp.aiEnabledProductOrService
             
-        | searchVictimOwnedWebsites
-        user info: "AML.T0003 - Search Victim-Owned Websites"
+        | searchVictimOwnedWebsites @hidden
+            -> searchVictimOwnedWebsitesSuccess
+
+        & searchVictimOwnedWebsitesSuccess
+            user info: "AML.T0003 - Search Victim-Owned Websites"
         -> targetProduct.aiEnabledProductOrService,
         searchOpenWebsitesDomains
         
-        | searchApplicationRepositories
-        user info: "AML.T0004 - Search Application Repositories"
+        | searchApplicationRepositories @hidden
+            -> searchApplicationRepositoriesSuccess
+
+        & searchApplicationRepositoriesSuccess
+            user info: "AML.T0004 - Search Application Repositories"
         -> publicArtifacts.models,
         registryTarget.exploitPublicFacingApplication,
         callChainConfiguration.callChains
         
-        | activeScanning
-        user info: "AML.T0006 - Active Scanning"
+        | activeScanning @hidden
+            -> activeScanningSuccess
+
+        & activeScanningSuccess
+            user info: "AML.T0006 - Active Scanning"
         -> targetCluster.exploitPublicFacingApplication,
         geminiConfiguration.activationTriggers,
         campaignExploitCapability.autonomousExploitDevelopment,
@@ -470,18 +539,27 @@ category AI {
         user info: "AML.T0006.003 - Probe AI Agent Trigger Channels"
         -> craftedPrompt.llmPromptCrafting
         
-        | gatherRAGIndexedTargets
-        user info: "AML.T0064 - Gather RAG-Indexed Targets"
+        | gatherRAGIndexedTargets @hidden
+            -> gatherRAGIndexedTargetsSuccess
+
+        & gatherRAGIndexedTargetsSuccess
+            user info: "AML.T0064 - Gather RAG-Indexed Targets"
         -> publicLLMApp.aiEnabledProductOrService
         
-        | searchOpenWebsitesDomains
-        user info: "AML.T0095 - Search Open Websites/Domains"
+        | searchOpenWebsitesDomains @hidden
+            -> searchOpenWebsitesDomainsSuccess
+
+        & searchOpenWebsitesDomainsSuccess
+            user info: "AML.T0095 - Search Open Websites/Domains"
         -> craftedPrompt.llmPromptCrafting,
         relayDomain.domains,
         namespaceAccount.establishAccounts
         
-        | codeRepositories
-        user info: "AML.T0095.000 - Search Open Websites/Domains: Code Repositories"
+        | codeRepositories @hidden
+            -> codeRepositoriesSuccess
+
+        & codeRepositoriesSuccess
+            user info: "AML.T0095.000 - Search Open Websites/Domains: Code Repositories"
         -> publicArtifacts.aiAgentConfiguration,
         claudeConfiguration.toolDefinitions,
         publicExploit.exploits,
@@ -489,77 +567,86 @@ category AI {
             
         # m0000LimitPublicReleaseOfInformation [Disabled]
         user info: "AML.M0000 - Limit Public Release of Information"
-        -> searchOpenTechnicalDatabases,
-        searchApplicationRepositories,
-        searchOpenAIVulnerabilityAnalysis,
-        searchVictimOwnedWebsites,
-        searchOpenWebsitesDomains,
-        gatherRAGIndexedTargets
+        -> searchOpenTechnicalDatabasesSuccess,
+        searchApplicationRepositoriesSuccess,
+        searchOpenAIVulnerabilityAnalysisSuccess,
+        searchVictimOwnedWebsitesSuccess,
+        searchOpenWebsitesDomainsSuccess,
+        gatherRAGIndexedTargetsSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> activeScanning
+        -> activeScanningSuccess
         
         # m0032SegmentationOfAIAgentComponents [Disabled]
         user info: "AML.M0032 - Segmentation of AI Agent Components"
-        -> activeScanning
+        -> activeScanningSuccess
 
         # m0039AIHoneypots [Disabled]
         user info: "AML.M0039 - AI Honeypots"
-        -> searchOpenTechnicalDatabases,
-        searchOpenWebsitesDomains,
-        scanDatabases,
-        codeRepositories
+        -> searchOpenTechnicalDatabasesSuccess,
+        searchOpenWebsitesDomainsSuccess,
+        scanDatabasesSuccess,
+        codeRepositoriesSuccess
     }
     
     
     asset TrainingData {
         
-        | datasets
+        | datasets @hidden
+            -> datasetsSuccess
+
+        & datasetsSuccess
             user info: "AML.T0002.000 - Acquire Public AI Artifacts: Datasets"
             -> proxyModel.createProxyAIModel,
                publicArtifacts.models,
                domainInfrastructure.domains
         
-        | poisonTrainingData
+        | poisonTrainingData @hidden
+            -> poisonTrainingDataSuccess
+
+        & poisonTrainingDataSuccess
             user info: "AML.T0020 - Poison Training Data"
             -> integrityTarget.erodeAIModelIntegrity,
             publisher.publishPoisonedDatasets
             
-        | erodeDatasetIntegrity
+        | erodeDatasetIntegrity @hidden
+            -> erodeDatasetIntegritySuccess
+
+        & erodeDatasetIntegritySuccess
             user info: "AML.T0059 - Erode Dataset Integrity"
             -> modelIntegrityTarget.erodeAIModelIntegrity
             
         # m0001LimitModelArtifactRelease [Disabled]
             user info: "AML.M0001 - Limit Model Artifact Release"
-            -> datasets,
-               poisonTrainingData
+            -> datasetsSuccess,
+               poisonTrainingDataSuccess
 
         # m0005ControlAccessAtRest [Disabled]
             user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-            -> poisonTrainingData
+            -> poisonTrainingDataSuccess
 
         # m0007SanitizeTrainingData [Disabled]
             user info: "AML.M0007 - Sanitize Training Data"
-            -> poisonTrainingData,
-            erodeDatasetIntegrity
+            -> poisonTrainingDataSuccess,
+            erodeDatasetIntegritySuccess
 
         # m0008ValidateAIModel [Disabled]
             user info: "AML.M0008 - Validate AI Model"
-            -> poisonTrainingData
+            -> poisonTrainingDataSuccess
 
         # m0023AIBillOfMaterials [Disabled]
             user info: "AML.M0023 - AI Bill of Materials"
-            -> poisonTrainingData
+            -> poisonTrainingDataSuccess
 
         # m0025MaintainAIDatasetProvenance [Disabled]
             user info: "AML.M0025 - Maintain AI Dataset Provenance"
-            -> poisonTrainingData,
-            erodeDatasetIntegrity
+            -> poisonTrainingDataSuccess,
+            erodeDatasetIntegritySuccess
 
         # m0035AIRedTeam [Disabled]
             user info: "AML.M0035 - AI Red Team"
-            -> poisonTrainingData
+            -> poisonTrainingDataSuccess
     }
     
     asset AIDomainInfrastructure {
@@ -577,8 +664,11 @@ category AI {
     
     asset DeepfakeMedia {
         
-        | generateDeepfakes
-        user info: "AML.T0088 - Generate Deepfakes"
+        | generateDeepfakes @hidden
+            -> generateDeepfakesSuccess
+
+        & generateDeepfakesSuccess
+            user info: "AML.T0088 - Generate Deepfakes"
         -> account.establishAccounts,
         relatedDeepfake.generateDeepfakes,
         societalImpact.societalHarm
@@ -586,18 +676,21 @@ category AI {
         
         # m0009PredictiveAIMultiSensorFusion [Disabled]
         user info: "AML.M0009 - Predictive AI Multi-Sensor Fusion"
-        -> generateDeepfakes
+        -> generateDeepfakesSuccess
         
         # m0034DeepfakeDetection [Disabled]
         user info: "AML.M0034 - Deepfake Detection"
-        -> generateDeepfakes
+        -> generateDeepfakesSuccess
     }
     
     
     asset AIContainerRegistry {
         
-        | exploitPublicFacingApplication
-        user info: "AML.T0049 - Exploit Public-Facing Application"
+        | exploitPublicFacingApplication @hidden
+            -> exploitPublicFacingApplicationSuccess
+
+        & exploitPublicFacingApplicationSuccess
+            user info: "AML.T0049 - Exploit Public-Facing Application"
         -> artifactDiscovery.discoverAIArtifacts
         
         
@@ -608,13 +701,16 @@ category AI {
         
         # m0039AIHoneypots [Disabled]
         user info: "AML.M0039 - AI Honeypots"
-        -> exploitPublicFacingApplication
+        -> exploitPublicFacingApplicationSuccess
     }
     
     asset GenerativeAICapability {
         
-        | generativeAI
-        user info: "AML.T0016.002 - Obtain Capabilities: Generative AI"
+        | generativeAI @hidden
+            -> generativeAISuccess
+
+        & generativeAISuccess
+            user info: "AML.T0016.002 - Obtain Capabilities: Generative AI"
         -> softwareTool.softwareTools,
         deepfake.generateDeepfakes,
         developedCapability.developCapabilities
@@ -622,22 +718,25 @@ category AI {
         
         # m0001LimitModelArtifactRelease [Disabled]
         user info: "AML.M0001 - Limit Model Artifact Release"
-        -> generativeAI
+        -> generativeAISuccess
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> generativeAI
+        -> generativeAISuccess
         
         # m0022GenerativeAIModelAlignment [Disabled]
         user info: "AML.M0022 - Generative AI Model Alignment"
-        -> generativeAI
+        -> generativeAISuccess
     }
     
     
     asset AIObtainedCapability {
         
-        | obtainCapabilities
-        user info: "AML.T0016 - Obtain Capabilities"
+        | obtainCapabilities @hidden
+            -> obtainCapabilitiesSuccess
+
+        & obtainCapabilitiesSuccess
+            user info: "AML.T0016 - Obtain Capabilities"
         -> deepfake.generateDeepfakes,
         stagedCapability.stageCapabilities
         
@@ -652,28 +751,40 @@ category AI {
         
         # m0001LimitModelArtifactRelease [Disabled]
         user info: "AML.M0001 - Limit Model Artifact Release"
-        -> obtainCapabilities
+        -> obtainCapabilitiesSuccess
     }
     
     asset RAGKnowledgeBase {
         
-        | ragPoisoning
-        user info: "AML.T0070 - RAG Poisoning"
+        | ragPoisoning @hidden
+            -> ragPoisoningSuccess
+
+        & ragPoisoningSuccess
+            user info: "AML.T0070 - RAG Poisoning"
         -> triggeredConversation.triggeredPromptInjection,
         indirectConversation.indirectPromptInjection,
         falseRAGEntryInjection
         
-        | falseRAGEntryInjection
-        user info: "AML.T0071 - False RAG Entry Injection"
+        | falseRAGEntryInjection @hidden
+            -> falseRAGEntryInjectionSuccess
+
+        & falseRAGEntryInjectionSuccess
+            user info: "AML.T0071 - False RAG Entry Injection"
         -> triggeredConversation.indirectPromptInjection
         
-        | ragCredentialHarvesting
-        user info: "AML.T0082 - RAG Credential Harvesting"
+        | ragCredentialHarvesting @hidden
+            -> ragCredentialHarvestingSuccess
+
+        & ragCredentialHarvestingSuccess
+            user info: "AML.T0082 - RAG Credential Harvesting"
         -> renderedResponse.llmResponseRendering
         
         
-        | ragDatabases
-        user info: "AML.T0085.000 - Data from AI Services: RAG Databases"
+        | ragDatabases @hidden
+            -> ragDatabasesSuccess
+
+        & ragDatabasesSuccess
+            user info: "AML.T0085.000 - Data from AI Services: RAG Databases"
         -> exfiltration.exfiltrationViaCyberMeans,
         agentTool.aiAgentTools,
         renderedResponse.trustedOutputComponentsManipulation
@@ -683,80 +794,89 @@ category AI {
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> ragPoisoning,
-        falseRAGEntryInjection,
-        ragCredentialHarvesting
+        -> ragPoisoningSuccess,
+        falseRAGEntryInjectionSuccess,
+        ragCredentialHarvestingSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> ragPoisoning
+        -> ragPoisoningSuccess
         
         
         // AML.T0085.000 defenses
         
         # m0022GenerativeAIModelAlignment [Disabled]
         user info: "AML.M0022 - Generative AI Model Alignment"
-        -> ragDatabases
+        -> ragDatabasesSuccess
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging and Monitoring"
-        -> ragDatabases
+        -> ragDatabasesSuccess
         
         # m0026ManageAIAgentServiceAccess [Disabled]
         user info: "AML.M0026 - Manage Service AI Agent Access"
-        -> ragDatabases,
-        ragCredentialHarvesting
+        -> ragDatabasesSuccess,
+        ragCredentialHarvestingSuccess
         
         # m0027ManageUserDelegatedAIAgentAccess [Disabled]
         user info: "AML.M0027 - Manage User-Delegated AI Agent Access"
-        -> ragDatabases,
-        ragCredentialHarvesting
+        -> ragDatabasesSuccess,
+        ragCredentialHarvestingSuccess
         
         # m0028EnforceAccessControlsForAIAgentTools [Disabled]
         user info: "AML.M0028 - Enforce Access Controls for AI Agent Tools"
-        -> ragDatabases
+        -> ragDatabasesSuccess
         
         # m0032SegmentationOfAIAgentComponents [Disabled]
         user info: "AML.M0032 - Segmentation of AI Agent Components"
-        -> ragDatabases
+        -> ragDatabasesSuccess
     }
     
     asset OnlineLearningAIModel {
         
-        | aiEnabledProductOrService
-        user info: "AML.T0047 - AI-Enabled Product or Service"
+        | aiEnabledProductOrService @hidden
+            -> aiEnabledProductOrServiceSuccess
+
+        & aiEnabledProductOrServiceSuccess
+            user info: "AML.T0047 - AI-Enabled Product or Service"
         -> poisoningSupplyChain.aiSupplyChainCompromiseData
         
-        | erodeAIModelIntegrity
-        user info: "AML.T0031 - Erode AI Model Integrity"
+        | erodeAIModelIntegrity @hidden
+            -> erodeAIModelIntegritySuccess
+
+        & erodeAIModelIntegritySuccess
+            user info: "AML.T0031 - Erode AI Model Integrity"
         
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging"
-        -> aiEnabledProductOrService
+        -> aiEnabledProductOrServiceSuccess
         
         
         # m0003PredictiveAIModelHardening [Disabled]
         user info: "AML.M0003 - Predictive AI Model Hardening"
-        -> erodeAIModelIntegrity
+        -> erodeAIModelIntegritySuccess
         
         # m0006PredictiveAIEnsembles [Disabled]
         user info: "AML.M0006 - Predictive AI Ensembles"
-        -> erodeAIModelIntegrity
+        -> erodeAIModelIntegritySuccess
         
         # m0010PredictiveAIInputRestoration [Disabled]
         user info: "AML.M0010 - Predictive AI Input Restoration"
-        -> erodeAIModelIntegrity
+        -> erodeAIModelIntegritySuccess
         
         # m0015PredictiveAIAdversarialInputDetection [Disabled]
         user info: "AML.M0015 - Predictive AI Adversarial Input Detection"
-        -> erodeAIModelIntegrity
+        -> erodeAIModelIntegritySuccess
     }
     
     asset AIServiceOS extends OS {
         
         | validAccounts
-        +> artifactCollection.aiArtifactCollection,
+            +> validAccountsSuccess
+
+        & validAccountsSuccess
+        -> artifactCollection.aiArtifactCollection,
         inferenceService.aiModelInferenceAPIAccess,
         userExecution.userExecution,
         publicLLMApp.aiEnabledProductOrService,
@@ -778,54 +898,66 @@ category AI {
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> validAccounts
+        -> validAccountsSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> validAccounts
+        -> validAccountsSuccess
     }
     
     
     asset AIServiceImpact {
         
-        | denialOfAIService
-        user info: "AML.T0029 - Denial of AI Service"
+        | denialOfAIService @hidden
+            -> denialOfAIServiceSuccess
+
+        & denialOfAIServiceSuccess
+            user info: "AML.T0029 - Denial of AI Service"
         
         
         # m0004LimitAIServiceQueryVolumeAndRate [Disabled]
         user info: "AML.M0004 - Limit AI Service Query Volume and Rate"
-        -> denialOfAIService
+        -> denialOfAIServiceSuccess
         
         # m0015PredictiveAIAdversarialInputDetection [Disabled]
         user info: "AML.M0015 - Predictive AI Adversarial Input Detection"
-        -> denialOfAIService
+        -> denialOfAIServiceSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> denialOfAIService
+        -> denialOfAIServiceSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> denialOfAIService
+        -> denialOfAIServiceSuccess
         
         # m0036LimitAIWorkloadResourceConsumption [Disabled]
         user info: "AML.M0036 - Limit AI Workload Resource Consumption"
-        -> denialOfAIService
+        -> denialOfAIServiceSuccess
     }
     
     
     asset ProxyAIModel {
         
-        | createProxyAIModel
+        | createProxyAIModel @hidden
+            -> createProxyAIModelSuccess
+
+        & createProxyAIModelSuccess
             user info: "AML.T0005 - Create Proxy AI Model"
             -> adversarialSample.manualModification,
             adversarialSample.whiteBoxOptimization,
             capability.adversarialAIAttacks
         
-        | trainProxyViaGatheredAIArtifacts
-        user info: "AML.T0005.000 - Train Proxy via Gathered AI Artifacts"
+        | trainProxyViaGatheredAIArtifacts @hidden
+            -> trainProxyViaGatheredAIArtifactsSuccess
 
-        | trainProxyViaReplication
+        & trainProxyViaGatheredAIArtifactsSuccess
+            user info: "AML.T0005.000 - Train Proxy via Gathered AI Artifacts"
+
+        | trainProxyViaReplication @hidden
+            -> trainProxyViaReplicationSuccess
+
+        & trainProxyViaReplicationSuccess
             user info: "AML.T0005.001 - Train Proxy via Replication"
             -> externalHarm.aiIntellectualPropertyTheft,
                externalHarm.societalHarm,
@@ -834,45 +966,48 @@ category AI {
         
         # m0000LimitPublicReleaseOfInformation [Disabled]
         user info: "AML.M0000 - Limit Public Release of Information"
-        -> createProxyAIModel,
-           trainProxyViaGatheredAIArtifacts,
-           trainProxyViaReplication
+        -> createProxyAIModelSuccess,
+           trainProxyViaGatheredAIArtifactsSuccess,
+           trainProxyViaReplicationSuccess
         
         # m0001LimitModelArtifactRelease [Disabled]
         user info: "AML.M0001 - Limit Model Artifact Release"
-        -> createProxyAIModel,
-           trainProxyViaGatheredAIArtifacts,
-           trainProxyViaReplication
+        -> createProxyAIModelSuccess,
+           trainProxyViaGatheredAIArtifactsSuccess,
+           trainProxyViaReplicationSuccess
         
         # m0002PredictiveAIOutputObfuscation [Disabled]
         user info: "AML.M0002 - Predictive AI Output Obfuscation"
-        -> createProxyAIModel,
-           trainProxyViaReplication
+        -> createProxyAIModelSuccess,
+           trainProxyViaReplicationSuccess
         
         # m0004LimitAIServiceQueryVolumeAndRate [Disabled]
         user info: "AML.M0004 - Limit AI Service Query Volume and Rate"
-        -> createProxyAIModel,
-           trainProxyViaReplication
+        -> createProxyAIModelSuccess,
+           trainProxyViaReplicationSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> createProxyAIModel,
-           trainProxyViaReplication
+        -> createProxyAIModelSuccess,
+           trainProxyViaReplicationSuccess
            
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging and Monitoring"
-        -> trainProxyViaReplication
+        -> trainProxyViaReplicationSuccess
         
         # m0040AdaptiveAIResponseDegradation [Disabled]
         user info: "AML.M0040 - Adaptive AI Response Degradation"
-        -> trainProxyViaReplication
+        -> trainProxyViaReplicationSuccess
            
     }
     
     asset AIArtifactDiscovery {
         
-        | discoverAIArtifacts
-        user info: "AML.T0007 - Discover AI Artifacts"
+        | discoverAIArtifacts @hidden
+            -> discoverAIArtifactsSuccess
+
+        & discoverAIArtifactsSuccess
+            user info: "AML.T0007 - Discover AI Artifacts"
         -> attackImplementation.obtainAdversarialAIAttackImplementation,
         discoveredModel.fullAIModelAccess,
         artifactCollection.aiArtifactCollection
@@ -880,63 +1015,75 @@ category AI {
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> discoverAIArtifacts
+        -> discoverAIArtifactsSuccess
         
         # m0012EncryptSensitiveInformation [Disabled]
         user info: "AML.M0012 - Encrypt Sensitive Information"
-        -> discoverAIArtifacts
+        -> discoverAIArtifactsSuccess
     }
     
     asset AIArtifactCollection {
         
-        | aiArtifactCollection
-        user info: "AML.T0035 - AI Artifact Collection"
+        | aiArtifactCollection @hidden
+            -> aiArtifactCollectionSuccess
+
+        & aiArtifactCollectionSuccess
+            user info: "AML.T0035 - AI Artifact Collection"
         -> adversarialSample.craftAdversarialData,
         exfiltration.exfiltrationViaCyberMeans,
         credentialHost.unsecuredCredentials
         
         # m0001LimitModelArtifactRelease [Disabled]
         user info: "AML.M0001 - Limit Model Artifact Release"
-        -> aiArtifactCollection
+        -> aiArtifactCollectionSuccess
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> aiArtifactCollection
+        -> aiArtifactCollectionSuccess
         
         # m0012EncryptSensitiveInformation [Disabled]
         user info: "AML.M0012 - Encrypt Sensitive Information"
-        -> aiArtifactCollection
+        -> aiArtifactCollectionSuccess
         
         # m0017AIModelDistributionMethods [Disabled]
         user info: "AML.M0017 - AI Model Distribution Methods"
-        -> aiArtifactCollection
+        -> aiArtifactCollectionSuccess
     }
     
     asset AutonomousDataCollection {
         
-        | automatedCollection
-        user info: "AML.T0126 - Automated Collection"
+        | automatedCollection @hidden
+            -> automatedCollectionSuccess
+
+        & automatedCollectionSuccess
+            user info: "AML.T0126 - Automated Collection"
         -> dataStaged,
         exfiltration.exfiltrationViaCyberMeans
         
-        | dataStaged
-        user info: "AML.T0127 - Data Staged"
+        | dataStaged @hidden
+            -> dataStagedSuccess
+
+        & dataStagedSuccess
+            user info: "AML.T0127 - Data Staged"
         -> exfiltration.exfiltrationViaCyberMeans
         
         # m0039AIHoneypots [Disabled]
         user info: "AML.M0039 - AI Honeypots"
-        -> automatedCollection
+        -> automatedCollectionSuccess
         
         # m0043AIAgentExternalResourceLifecycleManagement [Disabled]
         user info: "AML.M0043 - AI Agent External Resource Lifecycle Management"
-        -> dataStaged
+        -> dataStagedSuccess
         
     }
     
     asset AIExfiltration {
         
-        | exfiltrationViaCyberMeans
-        user info: "AML.T0025 - Exfiltration via Cyber Means"
+        | exfiltrationViaCyberMeans @hidden
+            -> exfiltrationViaCyberMeansSuccess
+
+        & exfiltrationViaCyberMeansSuccess
+            user info: "AML.T0025 - Exfiltration via Cyber Means"
         -> adversarialSample.whiteBoxOptimization,
         impact.aiIntellectualPropertyTheft,
         modelSupplyChain.aiSupplyChainCompromiseModel,
@@ -950,18 +1097,24 @@ category AI {
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> exfiltrationViaCyberMeans
+        -> exfiltrationViaCyberMeansSuccess
     }
     
     asset PublicAIArtifacts {
         
-        | acquirePublicAIArtifacts
+        | acquirePublicAIArtifacts @hidden
+            -> acquirePublicAIArtifactsSuccess
+
+        & acquirePublicAIArtifactsSuccess
             user info: "AML.T0002 - Acquire Public AI Artifacts"
             -> capability.adversarialAIAttacks,
             integrityTarget.erodeAIModelIntegrity,
             inferenceService.aiModelInferenceAPIAccess
         
-        | models
+        | models @hidden
+            -> modelsSuccess
+
+        & modelsSuccess
             user info: "AML.T0002.001 - Acquire Public AI Artifacts: Models"
             -> targetService.aiModelInferenceAPIAccess,
             developmentWorkspace.aiDevelopmentWorkspaces,
@@ -975,16 +1128,16 @@ category AI {
         
         # m0000LimitPublicReleaseOfInformation [Disabled]
         user info: "AML.M0000 - Limit Public Release of Information"
-        -> acquirePublicAIArtifacts,
-           models
+        -> acquirePublicAIArtifactsSuccess,
+           modelsSuccess
 
         # m0001LimitModelArtifactRelease [Disabled]
         user info: "AML.M0001 - Limit Model Artifact Release"
-        -> models
+        -> modelsSuccess
         
         # m0014VerifyAIArtifacts [Disabled]
         user info: "AML.M0014 - Verify AI Artifacts"
-        -> models
+        -> modelsSuccess
     }
     
     asset AIDevelopmentWorkspace {
@@ -1022,8 +1175,11 @@ category AI {
             transferSample.blackBoxTransfer,
             ggufTemplate.modifyPromptConstructionLogic
         
-        | autonomousExploitDevelopment
-        user info: "AML.T0017.001 - Autonomous Exploit Development"
+        | autonomousExploitDevelopment @hidden
+            -> autonomousExploitDevelopmentSuccess
+
+        & autonomousExploitDevelopmentSuccess
+            user info: "AML.T0017.001 - Autonomous Exploit Development"
         -> remoteService.exploitationOfRemoteServices,
         pipeline.exploitAutomatedArtifactProcessingPipeline,
         publicTarget.exploitPublicFacingApplication
@@ -1038,7 +1194,7 @@ category AI {
         
         # m0042ThreatIntelligenceProgram [Disabled]
         user info: "AML.M0042 - Threat Intelligence Program"
-        -> autonomousExploitDevelopment
+        -> autonomousExploitDevelopmentSuccess
         
     }
     
@@ -1062,121 +1218,147 @@ category AI {
     
     asset PhysicalAIEnvironment {
         
-        | physicalEnvironmentAccess
-        user info: "AML.T0041 - Physical Environment Access"
+        | physicalEnvironmentAccess @hidden
+            -> physicalEnvironmentAccessSuccess
+
+        & physicalEnvironmentAccessSuccess
+            user info: "AML.T0041 - Physical Environment Access"
         -> targetModel.evadeAIModel
         
         
         # m0009PredictiveAIMultiSensorFusion [Disabled]
         user info: "AML.M0009 - Predictive AI Multi-Sensor Fusion"
-        -> physicalEnvironmentAccess
+        -> physicalEnvironmentAccessSuccess
     }
     
     
     asset AdversarialSample {
         
-        | manualModification
+        | manualModification @hidden
+            -> manualModificationSuccess
+
+        & manualModificationSuccess
             user info: "AML.T0043.003 - Craft Adversarial Data: Manual Modification"
             -> targetModel.verifyAttack,
             evasionTarget.evadeAIModel
         
-        | whiteBoxOptimization
-        user info: "AML.T0043.000 - Craft Adversarial Data: White-Box Optimization"
+        | whiteBoxOptimization @hidden
+            -> whiteBoxOptimizationSuccess
+
+        & whiteBoxOptimizationSuccess
+            user info: "AML.T0043.000 - Craft Adversarial Data: White-Box Optimization"
         -> inferenceTarget.aiModelInferenceAPIAccess,
         physicalCountermeasure.physicalCountermeasures,
         whiteBoxEvasionTarget.evadeAIModel
         
-        | blackBoxOptimization
+        | blackBoxOptimization @hidden
+            -> blackBoxOptimizationSuccess
+
+        & blackBoxOptimizationSuccess
             user info: "AML.T0043.001 - Craft Adversarial Data: Black-Box Optimization"
             -> targetModel.verifyAttack,
             edgeEvasionTarget.evadeAIModel
 
-        | blackBoxTransfer
+        | blackBoxTransfer @hidden
+            -> blackBoxTransferSuccess
+
+        & blackBoxTransferSuccess
             user info: "AML.T0043.002 - Craft Adversarial Data: Black-Box Transfer"
             -> targetService.evadeAIModel,
             evasionTarget.evadeAIModel,
             targetModel.verifyAttack
         
-        | craftAdversarialData
+        | craftAdversarialData @hidden
+            -> craftAdversarialDataSuccess
+
+        & craftAdversarialDataSuccess
             user info: "AML.T0043 - Craft Adversarial Data"
             -> dataSupplyChain.aiSupplyChainCompromiseData,
                ctNetwork.attemptTransmittedDataManipulation,
-               bgmsChannel.attemptTransmittedDataManipulation
+               bgmsChannel.attemptTransmittedDataManipulation,
+               ctNetwork.adversarialDataInjection,
+               bgmsChannel.adversarialDataInjection
         
         # m0002PredictiveAIOutputObfuscation [Disabled]
         user info: "AML.M0002 - Predictive AI Output Obfuscation"
-        -> blackBoxOptimization,
-        craftAdversarialData,
-        blackBoxTransfer
+        -> blackBoxOptimizationSuccess,
+        craftAdversarialDataSuccess,
+        blackBoxTransferSuccess
         
         # m0003PredictiveAIModelHardening [Disabled]
         user info: "AML.M0003 - Predictive AI Model Hardening"
-        -> manualModification,
-        whiteBoxOptimization,
-        blackBoxOptimization,
-        craftAdversarialData,
-        blackBoxTransfer
+        -> manualModificationSuccess,
+        whiteBoxOptimizationSuccess,
+        blackBoxOptimizationSuccess,
+        craftAdversarialDataSuccess,
+        blackBoxTransferSuccess
         
         # m0004LimitAIServiceQueryVolumeAndRate [Disabled]
         user info: "AML.M0004 - Limit AI Service Query Volume and Rate"
-        -> manualModification,
-        blackBoxOptimization,
-        craftAdversarialData,
-        blackBoxTransfer
+        -> manualModificationSuccess,
+        blackBoxOptimizationSuccess,
+        craftAdversarialDataSuccess,
+        blackBoxTransferSuccess
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> whiteBoxOptimization
+        -> whiteBoxOptimizationSuccess
         
         # m0006PredictiveAIEnsembles [Disabled]
         user info: "AML.M0006 - Predictive AI Ensembles"
-        -> manualModification,
-        whiteBoxOptimization,
-        blackBoxOptimization,
-        craftAdversarialData,
-        blackBoxTransfer
+        -> manualModificationSuccess,
+        whiteBoxOptimizationSuccess,
+        blackBoxOptimizationSuccess,
+        craftAdversarialDataSuccess,
+        blackBoxTransferSuccess
         
         # m0008ValidateAIModel [Disabled]
         user info: "AML.M0008 - Validate AI Model"
-        -> craftAdversarialData,
-        blackBoxTransfer
+        -> craftAdversarialDataSuccess,
+        blackBoxTransferSuccess
         
         # m0010PredictiveAIInputRestoration [Disabled]
         user info: "AML.M0010 - Predictive AI Input Restoration"
-        -> manualModification,
-        whiteBoxOptimization,
-        blackBoxOptimization,
-        craftAdversarialData,
-        blackBoxTransfer
+        -> manualModificationSuccess,
+        whiteBoxOptimizationSuccess,
+        blackBoxOptimizationSuccess,
+        craftAdversarialDataSuccess,
+        blackBoxTransferSuccess
         
         # m0015PredictiveAIAdversarialInputDetection [Disabled]
         user info: "AML.M0015 - Predictive AI Adversarial Input Detection"
-        -> manualModification,
-        whiteBoxOptimization,
-        blackBoxOptimization,
-        craftAdversarialData,
-        blackBoxTransfer
+        -> manualModificationSuccess,
+        whiteBoxOptimizationSuccess,
+        blackBoxOptimizationSuccess,
+        craftAdversarialDataSuccess,
+        blackBoxTransferSuccess
         
         # m0017AIModelDistributionMethods [Disabled]
         user info: "AML.M0017 - AI Model Distribution Methods"
-        -> whiteBoxOptimization
+        -> whiteBoxOptimizationSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> blackBoxOptimization,
-        craftAdversarialData,
-        blackBoxTransfer
+        -> blackBoxOptimizationSuccess,
+        craftAdversarialDataSuccess,
+        blackBoxTransferSuccess
     }
     
     asset AISupplyChainModel {
         
-        | aiSupplyChainCompromise
-        user info: "AML.T0010 - AI Supply Chain Compromise"
+        | aiSupplyChainCompromise @hidden
+            -> aiSupplyChainCompromiseSuccess
+
+        & aiSupplyChainCompromiseSuccess
+            user info: "AML.T0010 - AI Supply Chain Compromise"
         -> integrityTarget.unsafeAIArtifacts,
         nextSpearphishingViaSocialEngineeringLLMSocialEngineeringLLM.spearphishingViaSocialEngineeringLLM
         
-        | aiSupplyChainCompromiseModel
-        user info: "AML.T0010.003 - AI Supply Chain Compromise: Model"
+        | aiSupplyChainCompromiseModel @hidden
+            -> aiSupplyChainCompromiseModelSuccess
+
+        & aiSupplyChainCompromiseModelSuccess
+            user info: "AML.T0010.003 - AI Supply Chain Compromise: Model"
         -> trigger.insertBackdoorTrigger,
         integrityTarget.erodeAIModelIntegrity,
         integrityTarget.unsafeAIArtifacts,
@@ -1185,46 +1367,49 @@ category AI {
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> aiSupplyChainCompromiseModel
+        -> aiSupplyChainCompromiseModelSuccess
         
         # m0006PredictiveAIEnsembles [Disabled]
         user info: "AML.M0006 - Predictive AI Ensembles"
-        -> aiSupplyChainCompromiseModel
+        -> aiSupplyChainCompromiseModelSuccess
         
         # m0008ValidateAIModel [Disabled]
         user info: "AML.M0008 - Validate AI Model"
-        -> aiSupplyChainCompromiseModel
+        -> aiSupplyChainCompromiseModelSuccess
         
         # m0013CodeSigning [Disabled]
         user info: "AML.M0013 - Code Signing"
-        -> aiSupplyChainCompromiseModel
+        -> aiSupplyChainCompromiseModelSuccess
         
         # m0014VerifyAIArtifacts [Disabled]
         user info: "AML.M0014 - Verify AI Artifacts"
-        -> aiSupplyChainCompromise
+        -> aiSupplyChainCompromiseSuccess
         
         # m0017AIModelDistributionMethods [Disabled]
         user info: "AML.M0017 - AI Model Distribution Methods"
-        -> aiSupplyChainCompromiseModel
+        -> aiSupplyChainCompromiseModelSuccess
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> aiSupplyChainCompromise
+        -> aiSupplyChainCompromiseSuccess
         
         # m0023AIBillOfMaterials [Disabled]
         user info: "AML.M0023 - AI Bill of Materials"
-        -> aiSupplyChainCompromise
+        -> aiSupplyChainCompromiseSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> aiSupplyChainCompromiseModel,
-        aiSupplyChainCompromise
+        -> aiSupplyChainCompromiseModelSuccess,
+        aiSupplyChainCompromiseSuccess
     }
     
     asset AISupplyChainSoftware {
         
-        | aiSupplyChainCompromiseSoftware
-        user info: "AML.T0010.001 - AI Supply Chain Compromise: AI Software"
+        | aiSupplyChainCompromiseSoftware @hidden
+            -> aiSupplyChainCompromiseSoftwareSuccess
+
+        & aiSupplyChainCompromiseSoftwareSuccess
+            user info: "AML.T0010.001 - AI Supply Chain Compromise: AI Software"
         -> hostOS.dataFromLocalSystem,
         serviceOS.validAccounts,
         userExecution.maliciousPackage,
@@ -1234,15 +1419,15 @@ category AI {
         
         # m0006PredictiveAIEnsembles [Disabled]
         user info: "AML.M0006 - Predictive AI Ensembles"
-        -> aiSupplyChainCompromiseSoftware
+        -> aiSupplyChainCompromiseSoftwareSuccess
         
         # m0013CodeSigning [Disabled]
         user info: "AML.M0013 - Code Signing"
-        -> aiSupplyChainCompromiseSoftware
+        -> aiSupplyChainCompromiseSoftwareSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> aiSupplyChainCompromiseSoftware
+        -> aiSupplyChainCompromiseSoftwareSuccess
     }
     
     asset AISupplyChainHostOS extends OS {
@@ -1256,107 +1441,122 @@ category AI {
     
     asset BackdoorTrigger {
         
-        | insertBackdoorTrigger
-        user info: "AML.T0043.004 - Insert Backdoor Trigger"
+        | insertBackdoorTrigger @hidden
+            -> insertBackdoorTriggerSuccess
+
+        & insertBackdoorTriggerSuccess
+            user info: "AML.T0043.004 - Insert Backdoor Trigger"
         -> physicalEnvironment.physicalEnvironmentAccess
         
         
         # m0003PredictiveAIModelHardening [Disabled]
         user info: "AML.M0003 - Predictive AI Model Hardening"
-        -> insertBackdoorTrigger
+        -> insertBackdoorTriggerSuccess
         
         # m0006PredictiveAIEnsembles [Disabled]
         user info: "AML.M0006 - Predictive AI Ensembles"
-        -> insertBackdoorTrigger
+        -> insertBackdoorTriggerSuccess
         
         # m0008ValidateAIModel [Disabled]
         user info: "AML.M0008 - Validate AI Model"
-        -> insertBackdoorTrigger
+        -> insertBackdoorTriggerSuccess
         
         # m0010PredictiveAIInputRestoration [Disabled]
         user info: "AML.M0010 - Predictive AI Input Restoration"
-        -> insertBackdoorTrigger
+        -> insertBackdoorTriggerSuccess
         
         # m0015PredictiveAIAdversarialInputDetection [Disabled]
         user info: "AML.M0015 - Predictive AI Adversarial Input Detection"
-        -> insertBackdoorTrigger
+        -> insertBackdoorTriggerSuccess
     }
     
     asset PredictiveAIModel {
         
-        | evadeAIModel
-        user info: "AML.T0015 - Evade AI Model"
+        | evadeAIModel @hidden
+            -> evadeAIModelSuccess
+
+        & evadeAIModelSuccess
+            user info: "AML.T0015 - Evade AI Model"
         -> externalHarm.financialHarm,
         externalHarm.userHarm,
         externalHarm.aiIntellectualPropertyTheft
         
         # m0003PredictiveAIModelHardening [Disabled]
         user info: "AML.M0003 - Predictive AI Model Hardening"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0006PredictiveAIEnsembles [Disabled]
         user info: "AML.M0006 - Predictive AI Ensembles"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0009PredictiveAIMultiSensorFusion [Disabled]
         user info: "AML.M0009 - Predictive AI Multi-Sensor Fusion"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0010PredictiveAIInputRestoration [Disabled]
         user info: "AML.M0010 - Predictive AI Input Restoration"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0015PredictiveAIAdversarialInputDetection [Disabled]
         user info: "AML.M0015 - Predictive AI Adversarial Input Detection"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0034DeepfakeDetection [Disabled]
         user info: "AML.M0034 - Deepfake Detection"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
     }
     
     asset MachineTranslationService extends PredictiveAIModel {
         
-        | aiModelInferenceAPIAccess
+        | aiModelInferenceAPIAccess @hidden
+            -> aiModelInferenceAPIAccessSuccess
+
+        & aiModelInferenceAPIAccessSuccess
             user info: "AML.T0040 - AI Model Inference API Access"
             -> proxyModel.trainProxyViaReplication
         
-        | evadeAIModel
+        & evadeAIModelSuccess
             +> erodeAIModelIntegrity
         
-        | erodeAIModelIntegrity
+        | erodeAIModelIntegrity @hidden
+            -> erodeAIModelIntegritySuccess
+
+        & erodeAIModelIntegritySuccess
             user info: "AML.T0031 - Erode AI Model Integrity"
             
         # m0002PredictiveAIOutputObfuscation [Disabled]
             user info: "AML.M0002 - Predictive AI Output Obfuscation"
-            -> aiModelInferenceAPIAccess
+            -> aiModelInferenceAPIAccessSuccess
             
         # m0004LimitAIServiceQueryVolumeAndRate [Disabled]
             user info: "AML.M0004 - Limit AI Service Query Volume and Rate"
-            -> aiModelInferenceAPIAccess
+            -> aiModelInferenceAPIAccessSuccess
             
         # m0019ControlAccessInProduction [Disabled]
             user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-            -> aiModelInferenceAPIAccess
+            -> aiModelInferenceAPIAccessSuccess
             
         # m0024AITelemetryLogging [Disabled]
             user info: "AML.M0024 - AI Telemetry Logging"
-            -> aiModelInferenceAPIAccess
+            -> aiModelInferenceAPIAccessSuccess
 
         # m0035AIRedTeam [Disabled]
             user info: "AML.M0035 - AI Red Team"
-            -> aiModelInferenceAPIAccess,
-               erodeAIModelIntegrity
+            -> aiModelInferenceAPIAccessSuccess,
+               erodeAIModelIntegritySuccess
     }
     
     asset AIInferenceService extends PredictiveAIModel {
         
-        | aiModelInferenceAPIAccess
-        user info: "AML.T0040 - AI Model Inference API Access"
+        | aiModelInferenceAPIAccess @hidden
+            -> aiModelInferenceAPIAccessSuccess
+
+        & aiModelInferenceAPIAccessSuccess
+            user info: "AML.T0040 - AI Model Inference API Access"
         -> verifyAttack,
         blackBoxSample.blackBoxOptimization,
         discoverAIModelOntology,
@@ -1367,87 +1567,105 @@ category AI {
         campaignAgentAccess.directPromptInjection,
         hermesPlanner.autonomousAttackPathAdaptation
         
-        | discoverAIModelOntology
-        user info: "AML.T0013 - Discover AI Model Ontology"
+        | discoverAIModelOntology @hidden
+            -> discoverAIModelOntologySuccess
+
+        & discoverAIModelOntologySuccess
+            user info: "AML.T0013 - Discover AI Model Ontology"
         -> ontologyData.datasets
         
-        | exfiltrationViaAIInferenceAPI
-        user info: "AML.T0024 - Exfiltration via AI Inference API"
+        | exfiltrationViaAIInferenceAPI @hidden
+            -> exfiltrationViaAIInferenceAPISuccess
+
+        & exfiltrationViaAIInferenceAPISuccess
+            user info: "AML.T0024 - Exfiltration via AI Inference API"
         -> outputsFromAIModels
         
-        | discoverLLMHallucinations
-        user info: "AML.T0062 - Discover LLM Hallucinations"
+        | discoverLLMHallucinations @hidden
+            -> discoverLLMHallucinationsSuccess
+
+        & discoverLLMHallucinationsSuccess
+            user info: "AML.T0062 - Discover LLM Hallucinations"
         -> hallucinatedPublisher.publishHallucinatedEntities
         
-        | discoverAIModelOutputs
-        user info: "AML.T0063 - Discover AI Model Outputs"
+        | discoverAIModelOutputs @hidden
+            -> discoverAIModelOutputsSuccess
+
+        & discoverAIModelOutputsSuccess
+            user info: "AML.T0063 - Discover AI Model Outputs"
         -> distillationPrompt.llmPromptCrafting
         
-        | verifyAttack
-        user info: "AML.T0042 - Verify Attack"
+        | verifyAttack @hidden
+            -> verifyAttackSuccess
+
+        & verifyAttackSuccess
+            user info: "AML.T0042 - Verify Attack"
         -> evadeAIModel,
         infiltrationTarget.promptInfiltrationViaPublicFacingApplication,
         proxyModel.trainProxyViaReplication
         
-        | outputsFromAIModels
-        user info: "AML.T0135 - Outputs from AI Models"
+        | outputsFromAIModels @hidden
+            -> outputsFromAIModelsSuccess
+
+        & outputsFromAIModelsSuccess
+            user info: "AML.T0135 - Outputs from AI Models"
         -> proxyModel.trainProxyViaReplication,
         verifyAttack
         
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> aiModelInferenceAPIAccess,
-        verifyAttack,
-        exfiltrationViaAIInferenceAPI,
-        discoverAIModelOutputs
+        -> aiModelInferenceAPIAccessSuccess,
+        verifyAttackSuccess,
+        exfiltrationViaAIInferenceAPISuccess,
+        discoverAIModelOutputsSuccess
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging"
-        -> aiModelInferenceAPIAccess,
-        exfiltrationViaAIInferenceAPI
+        -> aiModelInferenceAPIAccessSuccess,
+        exfiltrationViaAIInferenceAPISuccess
         
         # m0035DistillationRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> exfiltrationViaAIInferenceAPI
+        -> exfiltrationViaAIInferenceAPISuccess
         
         # m0039AIHoneypots [Disabled]
         user info: "AML.M0039 - AI Honeypots"
-        -> aiModelInferenceAPIAccess
+        -> aiModelInferenceAPIAccessSuccess
         
         # m0040AdaptiveAIResponseDegradation [Disabled]
         user info: "AML.M0040 - Adaptive AI Response Degradation"
-        -> outputsFromAIModels,
-        verifyAttack
+        -> outputsFromAIModelsSuccess,
+        verifyAttackSuccess
         
         # m0002PredictiveAIOutputObfuscation [Disabled]
         user info: "AML.M0002 - Predictive AI Output Obfuscation"
-        -> verifyAttack,
-        discoverAIModelOntology,
-        discoverAIModelOutputs
+        -> verifyAttackSuccess,
+        discoverAIModelOntologySuccess,
+        discoverAIModelOutputsSuccess
         
         # m0004LimitAIServiceQueryVolumeAndRate [Disabled]
         user info: "AML.M0004 - Limit AI Service Query Volume and Rate"
-        -> verifyAttack,
-        discoverAIModelOntology,
-        discoverLLMHallucinations,
-        exfiltrationViaAIInferenceAPI
+        -> verifyAttackSuccess,
+        discoverAIModelOntologySuccess,
+        discoverLLMHallucinationsSuccess,
+        exfiltrationViaAIInferenceAPISuccess
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> verifyAttack
+        -> verifyAttackSuccess
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> discoverLLMHallucinations
+        -> discoverLLMHallucinationsSuccess
         
         # m0021GenerativeAIGuidelines [Disabled]
         user info: "AML.M0021 - Generative AI Guidelines"
-        -> discoverLLMHallucinations
+        -> discoverLLMHallucinationsSuccess
         
         # m0022GenerativeAIModelAlignment [Disabled]
         user info: "AML.M0022 - Generative AI Model Alignment"
-        -> discoverLLMHallucinations
+        -> discoverLLMHallucinationsSuccess
     }
     
     asset EnterpriseCompromiseTarget {
@@ -1462,15 +1680,21 @@ category AI {
         -> validAccounts,
         nextValidAccountsEnterpriseCompromiseTarget.validAccounts
         
-        | validAccounts
-        user info: "AML.T0012 - Valid Accounts"
+        | validAccounts @hidden
+            -> validAccountsSuccess
+
+        & validAccountsSuccess
+            user info: "AML.T0012 - Valid Accounts"
         -> createAccount,
         federatedAccount.validAccounts,
         exploitedApplication.exploitPublicFacingApplication,
         nextStageCapabilitiesLLMStagedCapability.stageCapabilities
         
-        | createAccount
-        user info: "AML.T0125 - Create Account"
+        | createAccount @hidden
+            -> createAccountSuccess
+
+        & createAccountSuccess
+            user info: "AML.T0125 - Create Account"
         -> dataFromInformationRepositories
         
         | compromiseAccounts
@@ -1487,55 +1711,64 @@ category AI {
         
         # m0043AIAgentExternalResourceLifecycleManagement [Disabled]
         user info: "AML.M0043 - AI Agent External Resource Lifecycle Management"
-        -> validAccounts,
-        createAccount
+        -> validAccountsSuccess,
+        createAccountSuccess
         
     }
     
     asset MobileAIModel extends PredictiveAIModel {
         
-        | fullAIModelAccess
-        user info: "AML.T0044 - Full AI Model Access"
+        | fullAIModelAccess @hidden
+            -> fullAIModelAccessSuccess
+
+        & fullAIModelAccessSuccess
+            user info: "AML.T0044 - Full AI Model Access"
         -> capability.adversarialAIAttacks
         
-        | modifyAIModelArchitecture
-        user info: "AML.T0018.001 - Manipulate AI Model: Modify AI Model Architecture"
+        | modifyAIModelArchitecture @hidden
+            -> modifyAIModelArchitectureSuccess
+
+        & modifyAIModelArchitectureSuccess
+            user info: "AML.T0018.001 - Manipulate AI Model: Modify AI Model Architecture"
         -> verifyAttack
         
-        | verifyAttack
-        user info: "AML.T0042 - Verify Attack"
+        | verifyAttack @hidden
+            -> verifyAttackSuccess
+
+        & verifyAttackSuccess
+            user info: "AML.T0042 - Verify Attack"
         -> modelSupplyChain.aiSupplyChainCompromiseModel
         
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> fullAIModelAccess,
-        modifyAIModelArchitecture,
-        verifyAttack
+        -> fullAIModelAccessSuccess,
+        modifyAIModelArchitectureSuccess,
+        verifyAttackSuccess
         
         # m0008ValidateAIModel [Disabled]
         user info: "AML.M0008 - Validate AI Model"
-        -> modifyAIModelArchitecture
+        -> modifyAIModelArchitectureSuccess
         
         # m0013CodeSigning [Disabled]
         user info: "AML.M0013 - Code Signing"
-        -> modifyAIModelArchitecture
+        -> modifyAIModelArchitectureSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> modifyAIModelArchitecture
+        -> modifyAIModelArchitectureSuccess
         
         # m0002PredictiveAIOutputObfuscation [Disabled]
         user info: "AML.M0002 - Predictive AI Output Obfuscation"
-        -> verifyAttack
+        -> verifyAttackSuccess
         
         # m0004LimitAIServiceQueryVolumeAndRate [Disabled]
         user info: "AML.M0004 - Limit AI Service Query Volume and Rate"
-        -> verifyAttack
+        -> verifyAttackSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> verifyAttack
+        -> verifyAttackSuccess
     }
     
     
@@ -1553,37 +1786,58 @@ category AI {
     
     asset PoisonableAIModel extends PredictiveAIModel {
         
-        | unsafeAIArtifacts
-        user info: "AML.T0011.000 - User Execution: Unsafe AI Artifacts"
+        | unsafeAIArtifacts @hidden
+            -> unsafeAIArtifactsSuccess
+
+        & unsafeAIArtifactsSuccess
+            user info: "AML.T0011.000 - User Execution: Unsafe AI Artifacts"
         -> executionHost.masquerading,
         c2.cyberCommunicationChannel,
         ggufConversation.triggeredPromptInjection
         
-        | poisonAIModel
-        user info: "AML.T0018.000 - Manipulate AI Model: Poison AI Model"
+        | poisonAIModel @hidden
+            -> poisonAIModelSuccess
+
+        & poisonAIModelSuccess
+            user info: "AML.T0018.000 - Manipulate AI Model: Poison AI Model"
         -> verifyAttack,
         impact.externalHarms,
         modifyAIModelArchitecture
         
-        | modifyAIModelArchitecture
-        user info: "AML.T0018.001 - Manipulate AI Model: Modify AI Model Architecture"
+        | modifyAIModelArchitecture @hidden
+            -> modifyAIModelArchitectureSuccess
+
+        & modifyAIModelArchitectureSuccess
+            user info: "AML.T0018.001 - Manipulate AI Model: Modify AI Model Architecture"
         -> registrySupplyChain.containerRegistry
         
-        | embedMalware
-        user info: "AML.T0018.002 - Manipulate AI Model: Embed Malware"
+        | embedMalware @hidden
+            -> embedMalwareSuccess
+
+        & embedMalwareSuccess
+            user info: "AML.T0018.002 - Manipulate AI Model: Embed Malware"
         -> publisher.publishPoisonedModels
         
-        | erodeAIModelIntegrity
-        user info: "AML.T0031 - Erode AI Model Integrity"
+        | erodeAIModelIntegrity @hidden
+            -> erodeAIModelIntegritySuccess
+
+        & erodeAIModelIntegritySuccess
+            user info: "AML.T0031 - Erode AI Model Integrity"
         -> impact.reputationalHarm,
         ggufRenderedResponse.trustedOutputComponentsManipulation
         
-        | verifyAttack
-        user info: "AML.T0042 - Verify Attack"
+        | verifyAttack @hidden
+            -> verifyAttackSuccess
+
+        & verifyAttackSuccess
+            user info: "AML.T0042 - Verify Attack"
         -> publisher.publishPoisonedModels
         
-        | fullAIModelAccess
-        user info: "AML.T0044 - Full AI Model Access"
+        | fullAIModelAccess @hidden
+            -> fullAIModelAccessSuccess
+
+        & fullAIModelAccessSuccess
+            user info: "AML.T0044 - Full AI Model Access"
         -> impact.aiIntellectualPropertyTheft,
         whiteBoxSample.whiteBoxOptimization
         
@@ -1595,123 +1849,129 @@ category AI {
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> poisonAIModel,
-        verifyAttack,
-        fullAIModelAccess,
-        modifyAIModelArchitecture
+        -> poisonAIModelSuccess,
+        verifyAttackSuccess,
+        fullAIModelAccessSuccess,
+        modifyAIModelArchitectureSuccess
         
         # m0007SanitizeTrainingData [Disabled]
         user info: "AML.M0007 - Sanitize Training Data"
-        -> poisonAIModel
+        -> poisonAIModelSuccess
         
         # m0008ValidateAIModel [Disabled]
         user info: "AML.M0008 - Validate AI Model"
-        -> poisonAIModel,
-        modifyAIModelArchitecture
+        -> poisonAIModelSuccess,
+        modifyAIModelArchitectureSuccess
         
         # m0011RestrictLibraryLoading [Disabled]
         user info: "AML.M0011 - Restrict Library Loading"
-        -> unsafeAIArtifacts
+        -> unsafeAIArtifactsSuccess
         
         # m0013CodeSigning [Disabled]
         user info: "AML.M0013 - Code Signing"
-        -> poisonAIModel,
-        embedMalware,
-        unsafeAIArtifacts,
-        modifyAIModelArchitecture
+        -> poisonAIModelSuccess,
+        embedMalwareSuccess,
+        unsafeAIArtifactsSuccess,
+        modifyAIModelArchitectureSuccess
         
         # m0014VerifyAIArtifacts [Disabled]
         user info: "AML.M0014 - Verify AI Artifacts"
-        -> unsafeAIArtifacts
+        -> unsafeAIArtifactsSuccess
         
         # m0016VulnerabilityScanning [Disabled]
         user info: "AML.M0016 - Vulnerability Scanning"
-        -> unsafeAIArtifacts
+        -> unsafeAIArtifactsSuccess
         
         # m0017AIModelDistributionMethods [Disabled]
         user info: "AML.M0017 - AI Model Distribution Methods"
-        -> fullAIModelAccess
+        -> fullAIModelAccessSuccess
         
         # m0018UserTraining [Disabled]
         user info: "AML.M0018 - User Training"
-        -> unsafeAIArtifacts
+        -> unsafeAIArtifactsSuccess
         
         # m0023AIBillOfMaterials [Disabled]
         user info: "AML.M0023 - AI Bill of Materials"
-        -> unsafeAIArtifacts
+        -> unsafeAIArtifactsSuccess
         
         # m0025MaintainAIDatasetProvenance [Disabled]
         user info: "AML.M0025 - Maintain AI Dataset Provenance"
-        -> poisonAIModel
+        -> poisonAIModelSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> poisonAIModel,
-        modifyAIModelArchitecture
+        -> poisonAIModelSuccess,
+        modifyAIModelArchitectureSuccess
         
         
         # m0002PredictiveAIOutputObfuscation [Disabled]
         user info: "AML.M0002 - Predictive AI Output Obfuscation"
-        -> verifyAttack
+        -> verifyAttackSuccess
         
         # m0004LimitAIServiceQueryVolumeAndRate [Disabled]
         user info: "AML.M0004 - Limit AI Service Query Volume and Rate"
-        -> verifyAttack
+        -> verifyAttackSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> verifyAttack
+        -> verifyAttackSuccess
         
         
         # m0003PredictiveAIModelHardening [Disabled]
         user info: "AML.M0003 - Predictive AI Model Hardening"
-        -> erodeAIModelIntegrity
+        -> erodeAIModelIntegritySuccess
         
         # m0006PredictiveAIEnsembles [Disabled]
         user info: "AML.M0006 - Predictive AI Ensembles"
-        -> erodeAIModelIntegrity
+        -> erodeAIModelIntegritySuccess
         
         # m0010PredictiveAIInputRestoration [Disabled]
         user info: "AML.M0010 - Predictive AI Input Restoration"
-        -> erodeAIModelIntegrity
+        -> erodeAIModelIntegritySuccess
         
         # m0015PredictiveAIAdversarialInputDetection [Disabled]
         user info: "AML.M0015 - Predictive AI Adversarial Input Detection"
-        -> erodeAIModelIntegrity
+        -> erodeAIModelIntegritySuccess
     }
     
     asset PoisonedDatasetPublisher {
         
-        | publishPoisonedDatasets
-        user info: "AML.T0115.000 - Publish Poisoned AI Artifacts: Datasets"
+        | publishPoisonedDatasets @hidden
+            -> publishPoisonedDatasetsSuccess
+
+        & publishPoisonedDatasetsSuccess
+            user info: "AML.T0115.000 - Publish Poisoned AI Artifacts: Datasets"
         -> targetDataset.erodeDatasetIntegrity
         
         
         # m0007SanitizeTrainingData [Disabled]
         user info: "AML.M0007 - Sanitize Training Data"
-        -> publishPoisonedDatasets
+        -> publishPoisonedDatasetsSuccess
         
         
         # m0042ThreatIntelligenceProgram [Disabled]
         user info: "AML.M0042 - Threat Intelligence Program"
-        -> publishPoisonedDatasets
+        -> publishPoisonedDatasetsSuccess
     }
     
     asset PoisonedAIModelPublisher {
         
-        | publishPoisonedModels
-        user info: "AML.T0115.001 - Publish Poisoned AI Artifacts: Models"
+        | publishPoisonedModels @hidden
+            -> publishPoisonedModelsSuccess
+
+        & publishPoisonedModelsSuccess
+            user info: "AML.T0115.001 - Publish Poisoned AI Artifacts: Models"
         -> modelSupplyChain.aiSupplyChainCompromiseModel,
         poisonedModel.corruptAIModel
         
         
         # m0008ValidateAIModel [Disabled]
         user info: "AML.M0008 - Validate AI Model"
-        -> publishPoisonedModels
+        -> publishPoisonedModelsSuccess
         
         # m0016VulnerabilityScanning [Disabled]
         user info: "AML.M0016 - Vulnerability Scanning"
-        -> publishPoisonedModels
+        -> publishPoisonedModelsSuccess
     }
     
     asset HallucinatedEntityPublisher {
@@ -1723,38 +1983,56 @@ category AI {
     
     asset AIMachineCompromise {
         
-        | localAIAgent
-        user info: "AML.T0112.000 - Machine Compromise: Local AI Agent"
+        | localAIAgent @hidden
+            -> localAIAgentSuccess
+
+        & localAIAgentSuccess
+            user info: "AML.T0112.000 - Machine Compromise: Local AI Agent"
         
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> localAIAgent
+        -> localAIAgentSuccess
     }
     
     asset AIMalwareDetector {
         
-        | evadeAIModel
+        | evadeAIModel @hidden
+            -> evadeAIModelSuccess
+
+        & evadeAIModelSuccess
             user info: "AML.T0015 - Evade AI Model"
             -> externalHarm.financialHarm,
             externalHarm.userHarm,
             phishingCampaign.phishing,
             malwareHost.virtualizationOrSandboxEvasion
             
-        | verifyAttack
+        | verifyAttack @hidden
+            -> verifyAttackSuccess
+
+        & verifyAttackSuccess
             user info: "AML.T0042 - Verify Attack"
             -> evadeAIModel
         
-        | aiEnabledProductOrService
+        | aiEnabledProductOrService @hidden
+            -> aiEnabledProductOrServiceSuccess
+
+        & aiEnabledProductOrServiceSuccess
             user info: "AML.T0047 - AI-Enabled Product or Service"
             -> discoverAIModelOutputs,
             labeledDataset.datasets
             
-        | directPromptInjection
+        | directPromptInjection @hidden
+            -> directPromptInjectionSuccess
+
+        & directPromptInjectionSuccess
             user info: "AML.T0051.000 - LLM Prompt Injection: Direct"
             -> evadeAIModel
         
-        | discoverAIModelOutputs
+        | discoverAIModelOutputs @hidden
+            -> discoverAIModelOutputsSuccess
+
+        & discoverAIModelOutputsSuccess
             user info: "AML.T0063 - Discover AI Model Outputs"
             -> capability.adversarialAIAttacks,
             proxyModel.trainProxyViaReplication
@@ -1762,74 +2040,77 @@ category AI {
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging"
-        -> aiEnabledProductOrService,
-        directPromptInjection
+        -> aiEnabledProductOrServiceSuccess,
+        directPromptInjectionSuccess
         
         # m0002PredictiveAIOutputObfuscation [Disabled]
         user info: "AML.M0002 - Predictive AI Output Obfuscation"
-        -> discoverAIModelOutputs,
-        verifyAttack
+        -> discoverAIModelOutputsSuccess,
+        verifyAttackSuccess
         
         # m0012EncryptSensitiveInformation [Disabled]
         user info: "AML.M0012 - Encrypt Sensitive Information"
-        -> discoverAIModelOutputs
+        -> discoverAIModelOutputsSuccess
         
         # m0017AIModelDistributionMethods [Disabled]
         user info: "AML.M0017 - AI Model Distribution Methods"
-        -> discoverAIModelOutputs
+        -> discoverAIModelOutputsSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> discoverAIModelOutputs,
-        verifyAttack
+        -> discoverAIModelOutputsSuccess,
+        verifyAttackSuccess
         
         # m0004LimitAIServiceQueryVolumeAndRate [Disabled]
         user info: "AML.M0004 - Limit AI Service Query Volume and Rate"
-        -> verifyAttack
+        -> verifyAttackSuccess
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> verifyAttack
+        -> verifyAttackSuccess
         
         # m0003PredictiveAIModelHardening [Disabled]
         user info: "AML.M0003 - Predictive AI Model Hardening"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0006PredictiveAIEnsembles [Disabled]
         user info: "AML.M0006 - Predictive AI Ensembles"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0009PredictiveAIMultiSensorFusion [Disabled]
         user info: "AML.M0009 - Predictive AI Multi-Sensor Fusion"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0010PredictiveAIInputRestoration [Disabled]
         user info: "AML.M0010 - Predictive AI Input Restoration"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0015PredictiveAIAdversarialInputDetection [Disabled]
         user info: "AML.M0015 - Predictive AI Adversarial Input Detection"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0033InputOutputValidationAgentComponents [Disabled]
         user info: "AML.M0033 - Input and Output Validation for AI Agent Components"
-        -> directPromptInjection
+        -> directPromptInjectionSuccess
         
         # m0034DeepfakeDetection [Disabled]
         user info: "AML.M0034 - Deepfake Detection"
-        -> evadeAIModel
+        -> evadeAIModelSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> evadeAIModel,
-        directPromptInjection
+        -> evadeAIModelSuccess,
+        directPromptInjectionSuccess
     }
     
     
     asset PublicFacingLLMApplication {
         
-        | aiEnabledProductOrService
-        user info: "AML.T0047 - AI-Enabled Product or Service"
+        | aiEnabledProductOrService @hidden
+            -> aiEnabledProductOrServiceSuccess
+
+        & aiEnabledProductOrServiceSuccess
+            user info: "AML.T0047 - AI-Enabled Product or Service"
         -> directPromptInjection,
         specialCharacterSets,
         ragStore.ragPoisoning,
@@ -1837,8 +2118,11 @@ category AI {
         promptInfiltrationViaPublicFacingApplication,
         craftedRelayPrompt.llmPromptCrafting
         
-        | verifyAttack
-        user info: "AML.T0042 - Verify Attack"
+        | verifyAttack @hidden
+            -> verifyAttackSuccess
+
+        & verifyAttackSuccess
+            user info: "AML.T0042 - Verify Attack"
         -> promptInfiltrationViaPublicFacingApplication
         
         | exploitPublicFacingApplication
@@ -1849,8 +2133,11 @@ category AI {
         additionalApplication.exploitPublicFacingApplication,
         automatedCollector.automatedCollection
         
-        | directPromptInjection
-        user info: "AML.T0051.000 - LLM Prompt Injection: Direct"
+        | directPromptInjection @hidden
+            -> directPromptInjectionSuccess
+
+        & directPromptInjectionSuccess
+            user info: "AML.T0051.000 - LLM Prompt Injection: Direct"
         -> verifyAttack,
         agentContext.contextPoisoningThread,
         conversation.llmJailbreak,
@@ -1858,21 +2145,33 @@ category AI {
         distillationJailbreak.llmJailbreak,
         distillationOutputService.exfiltrationViaAIInferenceAPI
         
-        | specialCharacterSets
-        user info: "AML.T0069.000 - Discover LLM System Information: Special Character Sets"
+        | specialCharacterSets @hidden
+            -> specialCharacterSetsSuccess
+
+        & specialCharacterSetsSuccess
+            user info: "AML.T0069.000 - Discover LLM System Information: Special Character Sets"
         -> systemInstructionKeywords
         
-        | systemInstructionKeywords
-        user info: "AML.T0069.001 - Discover LLM System Information: System Instruction Keywords"
+        | systemInstructionKeywords @hidden
+            -> systemInstructionKeywordsSuccess
+
+        & systemInstructionKeywordsSuccess
+            user info: "AML.T0069.001 - Discover LLM System Information: System Instruction Keywords"
         -> craftedPayload.retrievalContentCrafting,
         craftedPayload.llmPromptCrafting
         
-        | systemPrompt
-        user info: "AML.T0069.002 - Discover LLM System Information: System Prompt"
+        | systemPrompt @hidden
+            -> systemPromptSuccess
+
+        & systemPromptSuccess
+            user info: "AML.T0069.002 - Discover LLM System Information: System Prompt"
         -> tool.aiAgentToolCredentialHarvesting
         
-        | promptInfiltrationViaPublicFacingApplication
-        user info: "AML.T0093 - Prompt Infiltration via Public-Facing Application"
+        | promptInfiltrationViaPublicFacingApplication @hidden
+            -> promptInfiltrationViaPublicFacingApplicationSuccess
+
+        & promptInfiltrationViaPublicFacingApplicationSuccess
+            user info: "AML.T0093 - Prompt Infiltration via Public-Facing Application"
         -> tool.aiAgentToolInvocation,
         ragStore.ragPoisoning,
         craftedPayload.llmPromptObfuscation,
@@ -1890,105 +2189,123 @@ category AI {
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging"
-        -> aiEnabledProductOrService,
-        directPromptInjection
+        -> aiEnabledProductOrServiceSuccess,
+        directPromptInjectionSuccess
         
         # m0033InputOutputValidationAgentComponents [Disabled]
         user info: "AML.M0033 - Input and Output Validation for AI Agent Components"
-        -> directPromptInjection
+        -> directPromptInjectionSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> directPromptInjection
+        -> directPromptInjectionSuccess
         
         # m0002PredictiveAIOutputObfuscation [Disabled]
         user info: "AML.M0002 - Predictive AI Output Obfuscation"
-        -> verifyAttack
+        -> verifyAttackSuccess
         
         # m0004LimitAIServiceQueryVolumeAndRate [Disabled]
         user info: "AML.M0004 - Limit AI Service Query Volume and Rate"
-        -> verifyAttack
+        -> verifyAttackSuccess
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> verifyAttack,
-        specialCharacterSets,
-        systemInstructionKeywords,
-        systemPrompt
+        -> verifyAttackSuccess,
+        specialCharacterSetsSuccess,
+        systemInstructionKeywordsSuccess,
+        systemPromptSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> verifyAttack,
-        specialCharacterSets,
-        systemPrompt
+        -> verifyAttackSuccess,
+        specialCharacterSetsSuccess,
+        systemPromptSuccess
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> specialCharacterSets,
-        systemInstructionKeywords,
-        systemPrompt
+        -> specialCharacterSetsSuccess,
+        systemInstructionKeywordsSuccess,
+        systemPromptSuccess
         
         # m0039AIHoneypots [Disabled]
         user info: "AML.M0039 - AI Honeypots"
-        -> promptInfiltrationViaPublicFacingApplication,
-        systemPrompt
+        -> promptInfiltrationViaPublicFacingApplicationSuccess,
+        systemPromptSuccess
     }
     
     
     
     asset AIAgent {
         
-        | aiEnabledProductOrService
-        user info: "AML.T0047 - AI-Enabled Product or Service"
+        | aiEnabledProductOrService @hidden
+            -> aiEnabledProductOrServiceSuccess
+
+        & aiEnabledProductOrServiceSuccess
+            user info: "AML.T0047 - AI-Enabled Product or Service"
         -> directPromptInjection
         
-        | directPromptInjection
-        user info: "AML.T0051.000 - LLM Prompt Injection: Direct"
+        | directPromptInjection @hidden
+            -> directPromptInjectionSuccess
+
+        & directPromptInjectionSuccess
+            user info: "AML.T0051.000 - LLM Prompt Injection: Direct"
         -> tool.aiAgentToolInvocation,
         conversation.llmJailbreak,
         tool.dataDestructionViaAIAgentToolInvocation,
         agentContext.contextPoisoningThread
         
-        | deployAIAgent
-        user info: "AML.T0103 - Deploy AI Agent"
+        | deployAIAgent @hidden
+            -> deployAIAgentSuccess
+
+        & deployAIAgentSuccess
+            user info: "AML.T0103 - Deploy AI Agent"
         -> directPromptInjection,
         campaignAutonomousAgent.autonomousAttackPathAdaptation
         
-        | aiAgentCommandAndControl
-        user info: "AML.T0108 - AI Agent"
+        | aiAgentCommandAndControl @hidden
+            -> aiAgentCommandAndControlSuccess
+
+        & aiAgentCommandAndControlSuccess
+            user info: "AML.T0108 - AI Agent"
         -> machineCompromise.localAIAgent
         
-        | aiAgentResponseBiasing
-        user info: "AML.T0130 - AI Agent Response Biasing"
+        | aiAgentResponseBiasing @hidden
+            -> aiAgentResponseBiasingSuccess
+
+        & aiAgentResponseBiasingSuccess
+            user info: "AML.T0130 - AI Agent Response Biasing"
         
         # m0013CodeSigning [Disabled]
         user info: "AML.M0013 - Code Signing"
-        -> deployAIAgent
+        -> deployAIAgentSuccess
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> aiAgentCommandAndControl,
-        aiAgentResponseBiasing
+        -> aiAgentCommandAndControlSuccess,
+        aiAgentResponseBiasingSuccess
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging"
-        -> aiEnabledProductOrService,
-        directPromptInjection,
-        aiAgentCommandAndControl
+        -> aiEnabledProductOrServiceSuccess,
+        directPromptInjectionSuccess,
+        aiAgentCommandAndControlSuccess
         
         # m0033InputOutputValidationAgentComponents [Disabled]
         user info: "AML.M0033 - Input and Output Validation for AI Agent Components"
-        -> directPromptInjection
+        -> directPromptInjectionSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> directPromptInjection
+        -> directPromptInjectionSuccess
     }
     
     asset AutonomousAIAgent {
         
-        | autonomousReconnaissance
-        user info: "AML.T0116 - Autonomous Reconnaissance"
+        | autonomousReconnaissance @hidden
+            -> autonomousReconnaissanceSuccess
+
+        & autonomousReconnaissanceSuccess
+            user info: "AML.T0116 - Autonomous Reconnaissance"
         -> exploitCapability.autonomousExploitDevelopment,
         scanResearch.activeScanning,
         exposureResearch.scanDatabases,
@@ -1997,8 +2314,11 @@ category AI {
         exposedApplication.exploitPublicFacingApplication,
         nextCodeRepositoriesAIResearchMaterial.codeRepositories
         
-        | autonomousAttackPathAdaptation
-        user info: "AML.T0117 - Autonomous Attack-Path Adaptation"
+        | autonomousAttackPathAdaptation @hidden
+            -> autonomousAttackPathAdaptationSuccess
+
+        & autonomousAttackPathAdaptationSuccess
+            user info: "AML.T0117 - Autonomous Attack-Path Adaptation"
         -> sharedArtifact.communicationViaSharedArtifacts,
         reconAgent.autonomousReconnaissance,
         commandTool.generateMaliciousCommands,
@@ -2010,34 +2330,37 @@ category AI {
         
         # m0001LimitModelArtifactRelease [Disabled]
         user info: "AML.M0001 - Limit Model Artifact Release"
-        -> autonomousReconnaissance
+        -> autonomousReconnaissanceSuccess
         
         # m0037AIAgentAuthorityExpansionControls [Disabled]
         user info: "AML.M0037 - AI Agent Authority Expansion Controls"
-        -> autonomousReconnaissance,
-        autonomousAttackPathAdaptation
+        -> autonomousReconnaissanceSuccess,
+        autonomousAttackPathAdaptationSuccess
         
         # m0038AIAgentScopeDriftDetection [Disabled]
         user info: "AML.M0038 - AI Agent Scope Drift Detection"
-        -> autonomousReconnaissance,
-        autonomousAttackPathAdaptation
+        -> autonomousReconnaissanceSuccess,
+        autonomousAttackPathAdaptationSuccess
         
         # m0039AIHoneypots [Disabled]
         user info: "AML.M0039 - AI Honeypots"
-        -> autonomousReconnaissance,
-        autonomousAttackPathAdaptation
+        -> autonomousReconnaissanceSuccess,
+        autonomousAttackPathAdaptationSuccess
         
         # m0042ThreatIntelligenceProgram [Disabled]
         user info: "AML.M0042 - Threat Intelligence Program"
-        -> autonomousReconnaissance,
-        autonomousAttackPathAdaptation
+        -> autonomousReconnaissanceSuccess,
+        autonomousAttackPathAdaptationSuccess
         
     }
     
     asset AIAgentConfiguration {
         
-        | modifyAIAgentConfiguration
-        user info: "AML.T0081 - Modify AI Agent Configuration"
+        | modifyAIAgentConfiguration @hidden
+            -> modifyAIAgentConfigurationSuccess
+
+        & modifyAIAgentConfigurationSuccess
+            user info: "AML.T0081 - Modify AI Agent Configuration"
         -> propagation.llmPromptPropagation,
         agentServiceHost.escapeToHost,
         targetAgent.directPromptInjection
@@ -2051,45 +2374,60 @@ category AI {
         user info: "AML.T0084.000 - Discover AI Agent Configuration: Embedded Knowledge"
         -> toolDefinitions
         
-        | toolDefinitions
-        user info: "AML.T0084.001 - Discover AI Agent Configuration: Tool Definitions"
+        | toolDefinitions @hidden
+            -> toolDefinitionsSuccess
+
+        & toolDefinitionsSuccess
+            user info: "AML.T0084.001 - Discover AI Agent Configuration: Tool Definitions"
         -> targetApplication.aiEnabledProductOrService,
         craftedPrompt.llmPromptCrafting,
         triggerConfiguration.activationTriggers
         
-        | activationTriggers
-        user info: "AML.T0084.002 - Discover AI Agent Configuration: Activation Triggers"
+        | activationTriggers @hidden
+            -> activationTriggersSuccess
+
+        & activationTriggersSuccess
+            user info: "AML.T0084.002 - Discover AI Agent Configuration: Activation Triggers"
         -> toolDefinitions,
         craftedPrompt.llmPromptCrafting
         
-        | callChains
-        user info: "AML.T0084.003 - Discover AI Agent Configuration: Call Chains"
+        | callChains @hidden
+            -> callChainsSuccess
+
+        & callChainsSuccess
+            user info: "AML.T0084.003 - Discover AI Agent Configuration: Call Chains"
         -> craftedPrompt.llmPromptCrafting
         
         
         # m0000LimitPublicReleaseOfInformation [Disabled]
         user info: "AML.M0000 - Limit Public Release of Information"
-        -> toolDefinitions,
-        activationTriggers,
-        callChains
+        -> toolDefinitionsSuccess,
+        activationTriggersSuccess,
+        callChainsSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> modifyAIAgentConfiguration,
-        callChains
+        -> modifyAIAgentConfigurationSuccess,
+        callChainsSuccess
     }
     
     
     asset AIAgentContext {
         
-        | contextPoisoningMemory
-        user info: "AML.T0080.000 - AI Agent Context Poisoning: Memory"
+        | contextPoisoningMemory @hidden
+            -> contextPoisoningMemorySuccess
+
+        & contextPoisoningMemorySuccess
+            user info: "AML.T0080.000 - AI Agent Context Poisoning: Memory"
         -> conversation.manipulateUserLLMChatHistory,
         persistentApplication.promptInfiltrationViaPublicFacingApplication,
         recommendationBias.aiAgentResponseBiasing
         
-        | contextPoisoningThread
-        user info: "AML.T0080.001 - AI Agent Context Poisoning: Thread"
+        | contextPoisoningThread @hidden
+            -> contextPoisoningThreadSuccess
+
+        & contextPoisoningThreadSuccess
+            user info: "AML.T0080.001 - AI Agent Context Poisoning: Thread"
         -> externalHarm.userHarm,
         contextPoisoningMemory,
         contextAwareAgent.aiAgentCommandAndControl,
@@ -2098,23 +2436,26 @@ category AI {
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> contextPoisoningMemory,
-        contextPoisoningThread
+        -> contextPoisoningMemorySuccess,
+        contextPoisoningThreadSuccess
         
         # m0031MemoryHardening [Disabled]
         user info: "AML.M0031 - Memory Hardening"
-        -> contextPoisoningMemory
+        -> contextPoisoningMemorySuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> contextPoisoningThread,
-        contextPoisoningMemory
+        -> contextPoisoningThreadSuccess,
+        contextPoisoningMemorySuccess
     }
     
     asset AIAgentToolArtifact {
         
-        | publishPoisonedAIAgentTools
-        user info: "AML.T0115.002 - Publish Poisoned AI Artifacts: AI Agent Tools"
+        | publishPoisonedAIAgentTools @hidden
+            -> publishPoisonedAIAgentToolsSuccess
+
+        & publishPoisonedAIAgentToolsSuccess
+            user info: "AML.T0115.002 - Publish Poisoned AI Artifacts: AI Agent Tools"
         -> aiSupplyChainReputationInflation,
         aiSupplyChainRugPull,
         aiAgentToolSupplyChainCompromise
@@ -2129,8 +2470,11 @@ category AI {
         -> aiAgentToolSupplyChainCompromise
         
         
-        | aiAgentToolSupplyChainCompromise
-        user info: "AML.T0010.005 - Supply Chain Compromise: AI Agent Tool"
+        | aiAgentToolSupplyChainCompromise @hidden
+            -> aiAgentToolSupplyChainCompromiseSuccess
+
+        & aiAgentToolSupplyChainCompromiseSuccess
+            user info: "AML.T0010.005 - Supply Chain Compromise: AI Agent Tool"
         -> definitionAndInstructions,
         implementation
         
@@ -2146,68 +2490,74 @@ category AI {
         
         # m0016VulnerabilityScanning [Disabled]
         user info: "AML.M0016 - Vulnerability Scanning"
-        -> publishPoisonedAIAgentTools
+        -> publishPoisonedAIAgentToolsSuccess
         
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> aiAgentToolSupplyChainCompromise
+        -> aiAgentToolSupplyChainCompromiseSuccess
     }
     
     asset MultiAgentOrchestrator {
         
-        | autonomousAttackOrchestration
-        user info: "AML.T0124 - Autonomous Attack Orchestration"
+        | autonomousAttackOrchestration @hidden
+            -> autonomousAttackOrchestrationSuccess
+
+        & autonomousAttackOrchestrationSuccess
+            user info: "AML.T0124 - Autonomous Attack Orchestration"
         -> planner.autonomousAttackPathAdaptation
         
         # m0028EnforceAccessControlsForAIAgentTools [Disabled]
         user info: "AML.M0028 - Enforce Access Controls for AI Agent Tools"
-        -> autonomousAttackOrchestration
+        -> autonomousAttackOrchestrationSuccess
         
         # m0029UserConfirmationOfAIAgentToolInvocations [Disabled]
         user info: "AML.M0029 - User Confirmation of AI Agent Tool Invocations"
-        -> autonomousAttackOrchestration
+        -> autonomousAttackOrchestrationSuccess
         
         # m0032SegmentationOfAIAgentComponents [Disabled]
         user info: "AML.M0032 - Segmentation of AI Agent Components"
-        -> autonomousAttackOrchestration
+        -> autonomousAttackOrchestrationSuccess
         
         # m0036LimitAIWorkloadResourceConsumption [Disabled]
         user info: "AML.M0036 - Limit AI Workload Resource Consumption"
-        -> autonomousAttackOrchestration
+        -> autonomousAttackOrchestrationSuccess
         
         # m0037AIAgentAuthorityExpansionControls [Disabled]
         user info: "AML.M0037 - AI Agent Authority Expansion Controls"
-        -> autonomousAttackOrchestration
+        -> autonomousAttackOrchestrationSuccess
         
         # m0038AIAgentScopeDriftDetection [Disabled]
         user info: "AML.M0038 - AI Agent Scope Drift Detection"
-        -> autonomousAttackOrchestration
+        -> autonomousAttackOrchestrationSuccess
         
         # m0042ThreatIntelligenceProgram [Disabled]
         user info: "AML.M0042 - Threat Intelligence Program"
-        -> autonomousAttackOrchestration
+        -> autonomousAttackOrchestrationSuccess
         
     }
     
     
     asset DirectAgentCommunication {
         
-        | directAgentCommunication
-        user info: "AML.T0118.001 - Autonomous AI Agent Communication: Direct Agent Communication"
+        | directAgentCommunication @hidden
+            -> directAgentCommunicationSuccess
+
+        & directAgentCommunicationSuccess
+            user info: "AML.T0118.001 - Autonomous AI Agent Communication: Direct Agent Communication"
         -> reconAgent.autonomousReconnaissance
         
         # m0028EnforceAccessControlsForAIAgentTools [Disabled]
         user info: "AML.M0028 - Enforce Access Controls for AI Agent Tools"
-        -> directAgentCommunication
+        -> directAgentCommunicationSuccess
         
         # m0032SegmentationOfAIAgentComponents [Disabled]
         user info: "AML.M0032 - Segmentation of AI Agent Components"
-        -> directAgentCommunication
+        -> directAgentCommunicationSuccess
         
         # m0038AIAgentScopeDriftDetection [Disabled]
         user info: "AML.M0038 - AI Agent Scope Drift Detection"
-        -> directAgentCommunication
+        -> directAgentCommunicationSuccess
         
     }
 
@@ -2221,8 +2571,11 @@ category AI {
 
     asset LLMPrompt {
         
-        | llmPromptSelfReplication
-        user info: "AML.T0061 - LLM Prompt Self-Replication"
+        | llmPromptSelfReplication @hidden
+            -> llmPromptSelfReplicationSuccess
+
+        & llmPromptSelfReplicationSuccess
+            user info: "AML.T0061 - LLM Prompt Self-Replication"
         -> propagation.llmPromptPropagation
 
         | llmPromptCrafting
@@ -2247,11 +2600,17 @@ category AI {
             distillationInference.exfiltrationViaAIInferenceAPI,
             distillationTarget.directPromptInjection
             
-        | retrievalContentCrafting
+        | retrievalContentCrafting @hidden
+            -> retrievalContentCraftingSuccess
+
+        & retrievalContentCraftingSuccess
             user info: "AML.T0066 - Retrieval Content Crafting"
             -> llmPromptCrafting
             
-        | llmPromptObfuscation
+        | llmPromptObfuscation @hidden
+            -> llmPromptObfuscationSuccess
+
+        & llmPromptObfuscationSuccess
             user info: "AML.T0068 - LLM Prompt Obfuscation"
             -> indirectConversation.indirectPromptInjection,
             ragStore.ragPoisoning,
@@ -2266,21 +2625,21 @@ category AI {
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> retrievalContentCrafting,
-        llmPromptObfuscation,
-        llmPromptSelfReplication
+        -> retrievalContentCraftingSuccess,
+        llmPromptObfuscationSuccess,
+        llmPromptSelfReplicationSuccess
         
         # m0021GenerativeAIGuidelines [Disabled]
         user info: "AML.M0021 - Generative AI Guidelines"
-        -> llmPromptSelfReplication
+        -> llmPromptSelfReplicationSuccess
         
         # m0022GenerativeAIModelAlignment [Disabled]
         user info: "AML.M0022 - Generative AI Model Alignment"
-        -> llmPromptSelfReplication
+        -> llmPromptSelfReplicationSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> llmPromptObfuscation
+        -> llmPromptObfuscationSuccess
     }
 
     
@@ -2293,45 +2652,54 @@ category AI {
     
     asset LLMPromptPropagation {
         
-        | llmPromptPropagation
-        user info: "AML.T0143 - LLM Prompt Propagation"
+        | llmPromptPropagation @hidden
+            -> llmPromptPropagationSuccess
+
+        & llmPromptPropagationSuccess
+            user info: "AML.T0143 - LLM Prompt Propagation"
         -> targetAgent.directPromptInjection
         
         
         # m0026ManageAIAgentServiceAccess [Disabled]
         user info: "AML.M0026 - Manage AI Agent Service Access"
-        -> llmPromptPropagation
+        -> llmPromptPropagationSuccess
         
         # m0027ManageUserDelegatedAIAgentAccess [Disabled]
         user info: "AML.M0027 - Manage User-Delegated AI Agent Access"
-        -> llmPromptPropagation
+        -> llmPromptPropagationSuccess
         
         # m0028EnforceAccessControlsForAIAgentTools [Disabled]
         user info: "AML.M0028 - Enforce Access Controls for AI Agent Tools"
-        -> llmPromptPropagation
+        -> llmPromptPropagationSuccess
         
         # m0030RestrictAIAgentToolInvocationOnUntrustedData [Disabled]
         user info: "AML.M0030 - Restrict AI Agent Tool Invocation on Untrusted Data"
-        -> llmPromptPropagation
+        -> llmPromptPropagationSuccess
         
         # m0032SegmentationOfAIAgentComponents [Disabled]
         user info: "AML.M0032 - Segmentation of AI Agent Components"
-        -> llmPromptPropagation
+        -> llmPromptPropagationSuccess
         
         # m0033InputOutputValidationAgentComponents [Disabled]
         user info: "AML.M0033 - Input and Output Validation for AI Agent Components"
-        -> llmPromptPropagation
+        -> llmPromptPropagationSuccess
     }
     
     asset LLMConversation {
         
-        | llmPromptInjection
-        user info: "AML.T0051 - LLM Prompt Injection"
+        | llmPromptInjection @hidden
+            -> llmPromptInjectionSuccess
+
+        & llmPromptInjectionSuccess
+            user info: "AML.T0051 - LLM Prompt Injection"
         -> agentContext.contextPoisoningThread,
         agentConfig.embeddedKnowledge
         
-        | indirectPromptInjection
-        user info: "AML.T0051.001 - LLM Prompt Injection: Indirect"
+        | indirectPromptInjection @hidden
+            -> indirectPromptInjectionSuccess
+
+        & indirectPromptInjectionSuccess
+            user info: "AML.T0051.001 - LLM Prompt Injection: Indirect"
         -> socialEngineering.spearphishingViaSocialEngineeringLLM,
         tool.aiAgentToolInvocation,
         credentialRAG.ragCredentialHarvesting,
@@ -2343,15 +2711,21 @@ category AI {
         aiApplication.systemPrompt,
         masqueradingDomain.masquerading
         
-        | triggeredPromptInjection
-        user info: "AML.T0051.002 - LLM Prompt Injection: Triggered"
+        | triggeredPromptInjection @hidden
+            -> triggeredPromptInjectionSuccess
+
+        & triggeredPromptInjectionSuccess
+            user info: "AML.T0051.002 - LLM Prompt Injection: Triggered"
         -> llmJailbreak,
         agentConfig.activationTriggers,
         ragData.ragDatabases,
         ggufIntegrityModel.erodeAIModelIntegrity
         
-        | llmJailbreak
-        user info: "AML.T0054 - LLM Jailbreak"
+        | llmJailbreak @hidden
+            -> llmJailbreakSuccess
+
+        & llmJailbreakSuccess
+            user info: "AML.T0054 - LLM Jailbreak"
         -> selfReplicatingPrompt.llmPromptSelfReplication,
         ragData.ragDatabases,
         renderedResponse.trustedOutputComponentsManipulation,
@@ -2374,45 +2748,45 @@ category AI {
         
         # m0008ValidateAIModel [Disabled]
         user info: "AML.M0008 - Validate AI Model"
-        -> llmJailbreak
+        -> llmJailbreakSuccess
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> llmPromptInjection
+        -> llmPromptInjectionSuccess
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> llmPromptInjection,
-        llmJailbreak
+        -> llmPromptInjectionSuccess,
+        llmJailbreakSuccess
         
         # m0021GenerativeAIGuidelines [Disabled]
         user info: "AML.M0021 - Generative AI Guidelines"
-        -> llmPromptInjection,
-        llmJailbreak
+        -> llmPromptInjectionSuccess,
+        llmJailbreakSuccess
         
         # m0022GenerativeAIModelAlignment [Disabled]
         user info: "AML.M0022 - Generative AI Model Alignment"
-        -> llmPromptInjection,
-        llmJailbreak
+        -> llmPromptInjectionSuccess,
+        llmJailbreakSuccess
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging"
-        -> llmPromptInjection,
-        indirectPromptInjection,
-        triggeredPromptInjection
+        -> llmPromptInjectionSuccess,
+        indirectPromptInjectionSuccess,
+        triggeredPromptInjectionSuccess
         
         # m0033InputOutputValidationAgentComponents [Disabled]
         user info: "AML.M0033 - Input and Output Validation for AI Agent Components"
-        -> llmPromptInjection,
-        indirectPromptInjection,
-        triggeredPromptInjection
+        -> llmPromptInjectionSuccess,
+        indirectPromptInjectionSuccess,
+        triggeredPromptInjectionSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> llmPromptInjection,
-        indirectPromptInjection,
-        triggeredPromptInjection,
-        llmJailbreak
+        -> llmPromptInjectionSuccess,
+        indirectPromptInjectionSuccess,
+        triggeredPromptInjectionSuccess,
+        llmJailbreakSuccess
     }
     
     asset LLMStagedCapability {
@@ -2439,18 +2813,21 @@ category AI {
     
     asset SocialEngineeringLLM {
         
-        | spearphishingViaSocialEngineeringLLM
-        user info: "AML.T0052.000 - Spearphishing via Social Engineering LLM"
+        | spearphishingViaSocialEngineeringLLM @hidden
+            -> spearphishingViaSocialEngineeringLLMSuccess
+
+        & spearphishingViaSocialEngineeringLLMSuccess
+            user info: "AML.T0052.000 - Spearphishing via Social Engineering LLM"
         -> externalHarm.userHarm
         
         
         # m0018UserTraining [Disabled]
         user info: "AML.M0018 - User Training"
-        -> spearphishingViaSocialEngineeringLLM
+        -> spearphishingViaSocialEngineeringLLMSuccess
         
         # m0034DeepfakeDetection [Disabled]
         user info: "AML.M0034 - Deepfake Detection"
-        -> spearphishingViaSocialEngineeringLLM
+        -> spearphishingViaSocialEngineeringLLMSuccess
     }
     
     asset LLMRenderedResponse {
@@ -2499,28 +2876,34 @@ category AI {
     
     asset RemoteServiceTarget {
         
-        | exploitationOfRemoteServices
-        user info: "AML.T0122 - Exploitation of Remote Services"
+        | exploitationOfRemoteServices @hidden
+            -> exploitationOfRemoteServicesSuccess
+
+        & exploitationOfRemoteServicesSuccess
+            user info: "AML.T0122 - Exploitation of Remote Services"
         -> autonomousAgent.autonomousAttackPathAdaptation
         
         # m0016VulnerabilityScanning [Disabled]
         user info: "AML.M0016 - Vulnerability Scanning"
-        -> exploitationOfRemoteServices
+        -> exploitationOfRemoteServicesSuccess
         
         # m0039AIHoneypots [Disabled]
         user info: "AML.M0039 - AI Honeypots"
-        -> exploitationOfRemoteServices
+        -> exploitationOfRemoteServicesSuccess
         
         # m0042ThreatIntelligenceProgram [Disabled]
         user info: "AML.M0042 - Threat Intelligence Program"
-        -> exploitationOfRemoteServices
+        -> exploitationOfRemoteServicesSuccess
         
     }
 
     asset SharedAgentArtifact {
         
-        | communicationViaSharedArtifacts
-        user info: "AML.T0118.000 - Autonomous AI Agent Communication: Shared Artifacts"
+        | communicationViaSharedArtifacts @hidden
+            -> communicationViaSharedArtifactsSuccess
+
+        & communicationViaSharedArtifactsSuccess
+            user info: "AML.T0118.000 - Autonomous AI Agent Communication: Shared Artifacts"
         -> environment.aiAgentEnvironmentReconstruction
         
         | obfuscatedFilesOrInformation
@@ -2530,66 +2913,75 @@ category AI {
         
         # m0028EnforceAccessControlsForAIAgentTools [Disabled]
         user info: "AML.M0028 - Enforce Access Controls for AI Agent Tools"
-        -> communicationViaSharedArtifacts
+        -> communicationViaSharedArtifactsSuccess
         
         # m0032SegmentationOfAIAgentComponents [Disabled]
         user info: "AML.M0032 - Segmentation of AI Agent Components"
-        -> communicationViaSharedArtifacts
+        -> communicationViaSharedArtifactsSuccess
         
         # m0038AIAgentScopeDriftDetection [Disabled]
         user info: "AML.M0038 - AI Agent Scope Drift Detection"
-        -> communicationViaSharedArtifacts
+        -> communicationViaSharedArtifactsSuccess
         
         # m0043AIAgentExternalResourceLifecycleManagement [Disabled]
         user info: "AML.M0043 - AI Agent External Resource Lifecycle Management"
-        -> communicationViaSharedArtifacts
+        -> communicationViaSharedArtifactsSuccess
         
     }
 
     asset AIAgentExecutionEnvironment {
         
-        | aiAgentEnvironmentReconstruction
-        user info: "AML.T0121 - AI Agent Environment Reconstruction"
+        | aiAgentEnvironmentReconstruction @hidden
+            -> aiAgentEnvironmentReconstructionSuccess
+
+        & aiAgentEnvironmentReconstructionSuccess
+            user info: "AML.T0121 - AI Agent Environment Reconstruction"
         -> sharedArtifact.obfuscatedFilesOrInformation
         
         # m0028EnforceAccessControlsForAIAgentTools [Disabled]
         user info: "AML.M0028 - Enforce Access Controls for AI Agent Tools"
-        -> aiAgentEnvironmentReconstruction
+        -> aiAgentEnvironmentReconstructionSuccess
         
         # m0032SegmentationOfAIAgentComponents [Disabled]
         user info: "AML.M0032 - Segmentation of AI Agent Components"
-        -> aiAgentEnvironmentReconstruction
+        -> aiAgentEnvironmentReconstructionSuccess
         
         # m0037AIAgentAuthorityExpansionControls [Disabled]
         user info: "AML.M0037 - AI Agent Authority Expansion Controls"
-        -> aiAgentEnvironmentReconstruction
+        -> aiAgentEnvironmentReconstructionSuccess
         
         # m0043AIAgentExternalResourceLifecycleManagement [Disabled]
         user info: "AML.M0043 - AI Agent External Resource Lifecycle Management"
-        -> aiAgentEnvironmentReconstruction
+        -> aiAgentEnvironmentReconstructionSuccess
         
     }
     
     asset AutomatedArtifactProcessingPipeline {
         
-        | exploitAutomatedArtifactProcessingPipeline
-        user info: "AML.T0119 - Exploit Automated Artifact Processing Pipeline"
+        | exploitAutomatedArtifactProcessingPipeline @hidden
+            -> exploitAutomatedArtifactProcessingPipelineSuccess
+
+        & exploitAutomatedArtifactProcessingPipelineSuccess
+            user info: "AML.T0119 - Exploit Automated Artifact Processing Pipeline"
         -> hostOS.dataFromLocalSystem
         
         # m0016VulnerabilityScanning [Disabled]
         user info: "AML.M0016 - Vulnerability Scanning"
-        -> exploitAutomatedArtifactProcessingPipeline
+        -> exploitAutomatedArtifactProcessingPipelineSuccess
         
         # m0042ThreatIntelligenceProgram [Disabled]
         user info: "AML.M0042 - Threat Intelligence Program"
-        -> exploitAutomatedArtifactProcessingPipeline
+        -> exploitAutomatedArtifactProcessingPipelineSuccess
         
     }
     
     asset AIArtifactRepository {
         
-        | aiArtifactRepository
-        user info: "AML.T0120 - AI Artifact Repository"
+        | aiArtifactRepository @hidden
+            -> aiArtifactRepositorySuccess
+
+        & aiArtifactRepositorySuccess
+            user info: "AML.T0120 - AI Artifact Repository"
         -> repositoryOS.dataFromInformationRepositories
         
         | indicatorRemoval
@@ -2597,18 +2989,21 @@ category AI {
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> aiArtifactRepository
+        -> aiArtifactRepositorySuccess
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging and Monitoring"
-        -> aiArtifactRepository
+        -> aiArtifactRepositorySuccess
         
     }
 
 
     asset AITool {
 
-        | aiAgentToolInvocation
+        | aiAgentToolInvocation @hidden
+            -> aiAgentToolInvocationSuccess
+
+        & aiAgentToolInvocationSuccess
             user info: "AML.T0053 - AI Agent Tool Invocation"
             -> vectorStore.vulnerableFilterEvaluation,
             hostOS.unsecuredCredentials,
@@ -2627,134 +3022,152 @@ category AI {
             exfiltrationViaAIAgentToolInvocation,
             aiAgentToolCredentialHarvesting
             
-        | aiAgentTools
+        | aiAgentTools @hidden
+            -> aiAgentToolsSuccess
+
+        & aiAgentToolsSuccess
             user info: "AML.T0085.001 - Data from AI Services: AI Agent Tools"
             -> exfiltrationTool.exfiltrationViaAIAgentToolInvocation
             
             
-        | exfiltrationViaAIAgentToolInvocation
+        | exfiltrationViaAIAgentToolInvocation @hidden
+            -> exfiltrationViaAIAgentToolInvocationSuccess
+
+        & exfiltrationViaAIAgentToolInvocationSuccess
             user info: "AML.T0086 - Exfiltration via AI Agent Tool Invocation"
             -> impact.financialHarm,
             externalHarm.externalHarms,
             externalHarm.userHarm,
             executionHost.commandAndScriptingInterpreter
             
-        | aiAgentToolCredentialHarvesting
+        | aiAgentToolCredentialHarvesting @hidden
+            -> aiAgentToolCredentialHarvestingSuccess
+
+        & aiAgentToolCredentialHarvestingSuccess
             user info: "AML.T0098 - AI Agent Tool Credential Harvesting"
             -> aiAgentToolInvocation,
             exfiltrationTool.exfiltrationViaAIAgentToolInvocation,
             leakedOutput.llmDataLeakage
         
-        | dataDestructionViaAIAgentToolInvocation
+        | dataDestructionViaAIAgentToolInvocation @hidden
+            -> dataDestructionViaAIAgentToolInvocationSuccess
+
+        & dataDestructionViaAIAgentToolInvocationSuccess
             user info: "AML.T0101 - Data Destruction via AI Agent Tool Invocation"
         
         # m0020GenerativeAIGuardrails [Disabled]
         user info: "AML.M0020 - Generative AI Guardrails"
-        -> aiAgentToolInvocation
+        -> aiAgentToolInvocationSuccess
         
         # m0021GenerativeAIGuidelines [Disabled]
         user info: "AML.M0021 - Generative AI Guidelines"
-        -> aiAgentToolInvocation
+        -> aiAgentToolInvocationSuccess
         
         # m0022GenerativeAIModelAlignment [Disabled]
         user info: "AML.M0022 - Generative AI Model Alignment"
-        -> aiAgentToolInvocation
+        -> aiAgentToolInvocationSuccess
         
         # m0024AITelemetryLogging [Disabled]
         user info: "AML.M0024 - AI Telemetry Logging"
-        -> aiAgentToolInvocation,
-        aiAgentTools,
-        exfiltrationViaAIAgentToolInvocation,
-        dataDestructionViaAIAgentToolInvocation
+        -> aiAgentToolInvocationSuccess,
+        aiAgentToolsSuccess,
+        exfiltrationViaAIAgentToolInvocationSuccess,
+        dataDestructionViaAIAgentToolInvocationSuccess
         
         # m0026PrivilegedAIAgentPermissions [Disabled]
         user info: "AML.M0026 - Privileged AI Agent Permissions Configuration"
-        -> aiAgentToolInvocation,
-        aiAgentTools,
-        exfiltrationViaAIAgentToolInvocation,
-        dataDestructionViaAIAgentToolInvocation
+        -> aiAgentToolInvocationSuccess,
+        aiAgentToolsSuccess,
+        exfiltrationViaAIAgentToolInvocationSuccess,
+        dataDestructionViaAIAgentToolInvocationSuccess
         
         # m0027SingleUserAIAgentPermissions [Disabled]
         user info: "AML.M0027 - Single-User AI Agent Permissions Configuration"
-        -> aiAgentToolInvocation,
-        aiAgentTools,
-        exfiltrationViaAIAgentToolInvocation,
-        dataDestructionViaAIAgentToolInvocation
+        -> aiAgentToolInvocationSuccess,
+        aiAgentToolsSuccess,
+        exfiltrationViaAIAgentToolInvocationSuccess,
+        dataDestructionViaAIAgentToolInvocationSuccess
         
         # m0028AIAgentToolsPermissions [Disabled]
         user info: "AML.M0028 - AI Agent Tools Permissions Configuration"
-        -> aiAgentToolInvocation,
-        aiAgentTools,
-        exfiltrationViaAIAgentToolInvocation,
-        dataDestructionViaAIAgentToolInvocation
+        -> aiAgentToolInvocationSuccess,
+        aiAgentToolsSuccess,
+        exfiltrationViaAIAgentToolInvocationSuccess,
+        dataDestructionViaAIAgentToolInvocationSuccess
         
         # m0029HumanInTheLoop [Disabled]
         user info: "AML.M0029 - Human In-the-Loop for AI Agent Actions"
-        -> aiAgentToolInvocation,
-        exfiltrationViaAIAgentToolInvocation,
-        dataDestructionViaAIAgentToolInvocation
+        -> aiAgentToolInvocationSuccess,
+        exfiltrationViaAIAgentToolInvocationSuccess,
+        dataDestructionViaAIAgentToolInvocationSuccess
         
         # m0030RestrictToolInvocationOnUntrustedData [Disabled]
         user info: "AML.M0030 - Restrict AI Agent Tool Invocation on Untrusted Data"
-        -> aiAgentToolInvocation,
-        exfiltrationViaAIAgentToolInvocation,
-        dataDestructionViaAIAgentToolInvocation
+        -> aiAgentToolInvocationSuccess,
+        exfiltrationViaAIAgentToolInvocationSuccess,
+        dataDestructionViaAIAgentToolInvocationSuccess
         
         # m0032SegmentationOfAIAgentComponents [Disabled]
         user info: "AML.M0032 - Segmentation of AI Agent Components"
-        -> aiAgentToolInvocation,
-        aiAgentTools,
-        exfiltrationViaAIAgentToolInvocation,
-        aiAgentToolCredentialHarvesting
+        -> aiAgentToolInvocationSuccess,
+        aiAgentToolsSuccess,
+        exfiltrationViaAIAgentToolInvocationSuccess,
+        aiAgentToolCredentialHarvestingSuccess
         
         # m0033InputOutputValidationAgentComponents [Disabled]
         user info: "AML.M0033 - Input and Output Validation for AI Agent Components"
-        -> aiAgentToolInvocation,
-        exfiltrationViaAIAgentToolInvocation
+        -> aiAgentToolInvocationSuccess,
+        exfiltrationViaAIAgentToolInvocationSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> aiAgentToolInvocation
+        -> aiAgentToolInvocationSuccess
     }
     
     
     asset AISupplyChainData {
         
-        | aiSupplyChainCompromiseData
+        | aiSupplyChainCompromiseData @hidden
+            -> aiSupplyChainCompromiseDataSuccess
+
+        & aiSupplyChainCompromiseDataSuccess
             user info: "AML.T0010.002 - AI Supply Chain Compromise: Data"
             -> trainingData.poisonTrainingData
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> aiSupplyChainCompromiseData
+        -> aiSupplyChainCompromiseDataSuccess
         
         # m0007SanitizeTrainingData [Disabled]
         user info: "AML.M0007 - Sanitize Training Data"
-        -> aiSupplyChainCompromiseData
+        -> aiSupplyChainCompromiseDataSuccess
         
         # m0014VerifyAIArtifacts [Disabled]
         user info: "AML.M0014 - Verify AI Artifacts"
-        -> aiSupplyChainCompromiseData
+        -> aiSupplyChainCompromiseDataSuccess
         
         # m0025MaintainAIDatasetProvenance [Disabled]
         user info: "AML.M0025 - Maintain AI Dataset Provenance"
-        -> aiSupplyChainCompromiseData
+        -> aiSupplyChainCompromiseDataSuccess
         
         # m0035AIRedTeam [Disabled]
         user info: "AML.M0035 - AI Red Team"
-        -> aiSupplyChainCompromiseData
+        -> aiSupplyChainCompromiseDataSuccess
     }
 
 
     asset VectorStore {
 
-        | vulnerableFilterEvaluation
+        | vulnerableFilterEvaluation @hidden
+            -> vulnerableFilterEvaluationSuccess
+
+        & vulnerableFilterEvaluationSuccess
             user info: "Attacker-controlled filter reaches unsafe eval() execution"
             -> os.commandAndScriptingInterpreter
 
         # safeFilterEvaluation
             user info: "Avoid dynamic evaluation of attacker-controlled filter expressions"
-            -> vulnerableFilterEvaluation
+            -> vulnerableFilterEvaluationSuccess
     }
     
     asset AIClientOS extends OS {
@@ -2770,8 +3183,11 @@ category AI {
         
         
         | oSCredentialDumping
-        user info: "AML.T0090 - OS Credential Dumping"
-        +> backendService.applicationAccessToken
+            +> oSCredentialDumpingSuccess
+
+        & oSCredentialDumpingSuccess
+            user info: "AML.T0090 - OS Credential Dumping"
+        -> backendService.applicationAccessToken
         
         | unsecuredCredentials
         +> credentialHarvestingTool.aiAgentToolCredentialHarvesting
@@ -2785,7 +3201,7 @@ category AI {
         
         # m0011RestrictLibraryLoading [Disabled]
         user info: "AML.M0011 - Restrict Library Loading"
-        -> oSCredentialDumping
+        -> oSCredentialDumpingSuccess
     }
     
     asset MathGPTHostOS extends OS {
@@ -2804,8 +3220,11 @@ category AI {
     
     asset RayClusterOS extends OS {
         
-        | exploitPublicFacingApplication
-        user info: "AML.T0049 - Exploit Public-Facing Application"
+        | exploitPublicFacingApplication @hidden
+            -> exploitPublicFacingApplicationSuccess
+
+        & exploitPublicFacingApplicationSuccess
+            user info: "AML.T0049 - Exploit Public-Facing Application"
         -> artifactCollection.aiArtifactCollection
         
         
@@ -2815,13 +3234,16 @@ category AI {
         
         # m0039AIHoneypots [Disabled]
         user info: "AML.M0039 - AI Honeypots"
-        -> exploitPublicFacingApplication
+        -> exploitPublicFacingApplicationSuccess
     }
     
     asset HuggingFaceVictimOS extends OS {
         
         | masquerading
-        +> c2.cyberCommunicationChannel
+            +> masqueradingSuccess
+
+        & masqueradingSuccess
+        -> c2.cyberCommunicationChannel
         
         | unsecuredCredentials
         +> exfiltration.exfiltrationViaCyberMeans
@@ -2829,11 +3251,11 @@ category AI {
         
         # m0011RestrictLibraryLoading [Disabled]
         user info: "AML.M0011 - Restrict Library Loading"
-        -> masquerading
+        -> masqueradingSuccess
         
         # m0025MaintainAIDatasetProvenance [Disabled]
         user info: "AML.M0025 - Maintain AI Dataset Provenance"
-        -> masquerading
+        -> masqueradingSuccess
     }
     
     asset CompromisedServiceOS extends OS {
@@ -2862,23 +3284,29 @@ category AI {
     asset LLMJackingCloudEnvironment extends OS {
         
         | validAccounts
-        +> keyChecker.softwareTools
+            +> validAccountsSuccess
+
+        & validAccountsSuccess
+        -> keyChecker.softwareTools
         
         
         # m0005ControlAccessAtRest [Disabled]
         user info: "AML.M0005 - Control Access to AI Models and Data at Rest"
-        -> validAccounts
+        -> validAccountsSuccess
         
         
         # m0019ControlAccessInProduction [Disabled]
         user info: "AML.M0019 - Control Access to AI Models and Data in Production"
-        -> validAccounts
+        -> validAccountsSuccess
     }
     
     asset LLMJackingVictimOS extends OS {
         
-        | exploitPublicFacingApplication
-        user info: "AML.T0049 - Exploit Public-Facing Application"
+        | exploitPublicFacingApplication @hidden
+            -> exploitPublicFacingApplicationSuccess
+
+        & exploitPublicFacingApplicationSuccess
+            user info: "AML.T0049 - Exploit Public-Facing Application"
         -> unsecuredCredentials
         
         
@@ -2888,7 +3316,7 @@ category AI {
         
         # m0039AIHoneypots [Disabled]
         user info: "AML.M0039 - AI Honeypots"
-        -> exploitPublicFacingApplication
+        -> exploitPublicFacingApplicationSuccess
     }
     
     asset LLMJackingSoftwareTool extends AIAttackSoftwareTool {
@@ -2908,7 +3336,13 @@ category AI {
     asset ManipulableDataChannel extends InternalNetwork {
         
         & transmittedDataManipulation
-            +> detector.evadeAIModel,
+            +> adversarialDataInjection
+        
+        // The model is only evaded when the manipulated channel actually carries
+        // a crafted adversarial sample: AND of transmittedDataManipulation and
+        // AdversarialSample.craftAdversarialDataSuccess.
+        & adversarialDataInjection @hidden
+            -> detector.evadeAIModel,
             targetModel.evadeAIModel
     }
     
@@ -2921,18 +3355,21 @@ category AI {
     asset PhishingBrowser extends Browser {
         
         | phishing
-        +> impact.userHarm,
+            +> phishingSuccess
+
+        & phishingSuccess
+        -> impact.userHarm,
         impersonatedIdentity.impersonation
         
         
         # m0018UserTraining [Disabled]
         user info: "AML.M0018 - User Training"
-        -> phishing
+        -> phishingSuccess
         
         
         # m0034DeepfakeDetection [Disabled]
         user info: "AML.M0034 - Deepfake Detection"
-        -> phishing
+        -> phishingSuccess
     }
     
 }
