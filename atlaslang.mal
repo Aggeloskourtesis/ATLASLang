@@ -11,6 +11,7 @@ category AI {
     asset VictimIdentityInformation {
         
         | gatherVictimIdentityInformation
+        tactic info: "Reconnaissance"
         user info: "AML.T0087 - Gather Victim Identity Information"
         -> hardware.consumerHardware,
         generativeAI.generativeAI,
@@ -23,6 +24,7 @@ category AI {
     asset AIInfrastructure {
         
         | acquireInfrastructure
+        tactic info: "Resource Development"
         user info: "AML.T0008 - Acquire Infrastructure"
         -> capability.developCapabilities,
         stagedCapability.stageCapabilities,
@@ -30,10 +32,12 @@ category AI {
         nextStageCapabilitiesLLMStagedCapability.stageCapabilities
         
         | aiServiceProxies
+        tactic info: "Resource Development"
         user info: "AML.T0008.005 - Acquire Infrastructure: AI Service Proxies"
         -> accountHost.validAccounts
         
         | masquerading
+        tactic info: "Defense Evasion"
         user info: "AML.T0074 - Masquerading"
         -> browser.driveByCompromise,
         nextAiSupplyChainCompromiseAISupplyChainModel.aiSupplyChainCompromise
@@ -42,6 +46,7 @@ category AI {
             -> compromiseInfrastructureSuccess
 
         & compromiseInfrastructureSuccess
+            tactic info: "Resource Development"
             user info: "AML.T0128 - Compromise Infrastructure"
         -> deployedAgent.deployAIAgent
         
@@ -49,12 +54,14 @@ category AI {
             -> centralizedAIServiceRequestRoutingSuccess
 
         & centralizedAIServiceRequestRoutingSuccess
+            tactic info: "Defense Evasion"
             user info: "AML.T0140 - Centralized AI Service Request Routing"
         -> inferenceService.exfiltrationViaAIInferenceAPI,
         infrastructurePrompt.llmPromptCrafting,
         aiServiceRequestMetadataSanitization
         
         | aiServiceRequestMetadataSanitization
+        tactic info: "Defense Evasion"
         user info: "AML.T0141 - AI Service Request Metadata Sanitization"
         -> inferenceService.discoverAIModelOutputs
         
@@ -72,6 +79,7 @@ category AI {
     asset AIConsumerHardware {
         
         | consumerHardware
+        tactic info: "Resource Development"
         user info: "AML.T0008.001 - Acquire Infrastructure: Consumer Hardware"
         -> attackImplementation.obtainAdversarialAIAttackImplementation
     }
@@ -83,6 +91,7 @@ category AI {
             -> aiServiceWebInterfaceSuccess
 
         & aiServiceWebInterfaceSuccess
+            tactic info: "Command and Control"
             user info: "AML.T0114 - AI Service Web Interface"
         -> exfiltrationTool.exfiltrationViaAIAgentToolInvocation
         
@@ -99,12 +108,14 @@ category AI {
             -> generateMaliciousCommandsSuccess
 
         & generateMaliciousCommandsSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0102 - Generate Malicious Commands"
         -> hostOS.dataFromLocalSystem,
         hermesReconAgent.autonomousReconnaissance,
         nextDevelopCapabilitiesAdversarialCapability.developCapabilities
         
         | softwareTools
+        tactic info: "Resource Development"
         user info: "AML.T0016.001 - Obtain Capabilities: Software Tools"
         -> account.establishAccounts,
         obtainedCapability.obtainCapabilities,
@@ -132,6 +143,7 @@ category AI {
         
         
         & exploitationForCredentialAccess
+        tactic info: "Credential Access"
         user info: "AML.T0106 - Exploitation for Credential Access"
         +> attemptExploitationForDefenseEvasion
         
@@ -155,6 +167,7 @@ category AI {
     asset EnterpriseResourceDiscovery {
         
         | enterpriseResourceDiscovery
+        tactic info: "Discovery"
         user info: "AML.T0075 - Enterprise Resource Discovery"
         -> proxyTool.softwareTools,
         enterpriseTarget.enterpriseEnvironmentDiscovery,
@@ -164,11 +177,13 @@ category AI {
     asset WebSessionCredential {
         
         | stealWebSessionCookie
+        tactic info: "Credential Access"
         user info: "AML.T0113 - Steal Web Session Cookie"
         -> renderedResponse.llmResponseRendering
         
         
         | webSessionCookie
+        tactic info: "Lateral Movement"
         user info: "AML.T0091.001 - Use Alternate Authentication Material: Web Session Cookie"
         -> impact.externalHarms
     }
@@ -180,6 +195,7 @@ category AI {
             -> establishAccountsSuccess
 
         & establishAccountsSuccess
+            tactic info: "Resource Development"
             user info: "AML.T0021 - Establish Accounts"
         -> targetSystem.aiEnabledProductOrService,
         repositoryOS.dataFromInformationRepositories,
@@ -193,6 +209,7 @@ category AI {
             -> impersonationSuccess
 
         & impersonationSuccess
+            tactic info: "Defense Evasion"
             user info: "AML.T0073 - Impersonation"
         -> impact.financialHarm,
         malwareHost.masquerading,
@@ -221,6 +238,7 @@ category AI {
         +> repositoryModel.fullAIModelAccess
         
         | masquerading
+        tactic info: "Defense Evasion"
         user info: "AML.T0074 - Masquerading"
         -> namespaceModel.embedMalware
         
@@ -232,16 +250,19 @@ category AI {
             -> exploitPublicFacingApplicationSuccess
 
         & exploitPublicFacingApplicationSuccess
+            tactic info: "Initial Access"
             user info: "AML.T0049 - Exploit Public-Facing Application"
         -> exploitationForCredentialAccess
         
         | unsecuredCredentials
+        tactic info: "Credential Access"
         user info: "AML.T0055 - Unsecured Credentials"
         
         | exploitationForCredentialAccess @hidden
             -> exploitationForCredentialAccessSuccess
 
         & exploitationForCredentialAccessSuccess
+            tactic info: "Credential Access"
             user info: "AML.T0106 - Exploitation for Credential Access"
         
         # m0016VulnerabilityScanning [Disabled]
@@ -262,6 +283,7 @@ category AI {
     asset SoftwareExecutionHost {
         
         | commandAndScriptingInterpreter
+        tactic info: "Execution"
         user info: "AML.T0050 - Command and Scripting Interpreter"
         -> exfiltration.exfiltrationViaCyberMeans,
         nextCyberCommunicationChannelAICyberCommunication.cyberCommunicationChannel,
@@ -274,6 +296,7 @@ category AI {
             -> eventTriggeredExecutionSuccess
 
         & eventTriggeredExecutionSuccess
+            tactic info: "Persistence"
             user info: "AML.T0142 - Event Triggered Execution"
         -> nextImpersonationFraudulentAccount.impersonation
         
@@ -293,6 +316,7 @@ category AI {
             -> aiEnabledProductOrServiceSuccess
 
         & aiEnabledProductOrServiceSuccess
+            tactic info: "AI Model Access"
             user info: "AML.T0047 - AI-Enabled Product or Service"
         -> evadeAIModel
         
@@ -300,6 +324,7 @@ category AI {
             -> evadeAIModelSuccess
 
         & evadeAIModelSuccess
+            tactic info: "Defense Evasion; Impact; Initial Access"
             user info: "AML.T0015 - Evade AI Model"
         -> impact.financialHarm,
         account.impersonation
@@ -308,6 +333,7 @@ category AI {
             -> erodeAIModelIntegritySuccess
 
         & erodeAIModelIntegritySuccess
+            tactic info: "Impact"
             user info: "AML.T0031 - Erode AI Model Integrity"
         
         # m0024AITelemetryLogging [Disabled]
@@ -354,6 +380,7 @@ category AI {
             -> userExecutionSuccess
 
         & userExecutionSuccess
+            tactic info: "Execution"
             user info: "AML.T0011 - User Execution"
         -> artifactCollection.aiArtifactCollection,
         commandTool.generateMaliciousCommands,
@@ -365,16 +392,19 @@ category AI {
             -> maliciousPackageSuccess
 
         & maliciousPackageSuccess
+            tactic info: "Execution"
             user info: "AML.T0011.001 - User Execution: Malicious Package"
         -> externalHarm.userHarm,
         deployedAgent.deployAIAgent
         
         | poisonedAIAgentTool
+        tactic info: "Execution"
         user info: "AML.T0011.002 - User Execution: Poisoned AI Agent Tool"
         -> conversation.indirectPromptInjection,
         exfiltrationTool.exfiltrationViaAIAgentToolInvocation
         
         | maliciousLink
+        tactic info: "Execution"
         user info: "AML.T0011.003 - User Execution: Malicious Link"
         -> targetService.attemptExploitationForCredentialAccess
         
@@ -410,6 +440,7 @@ category AI {
     asset AICyberCommunication {
         
         | cyberCommunicationChannel
+        tactic info: "Command and Control"
         user info: "AML.T0072 - Cyber Communication Channel"
         -> credentialHost.unsecuredCredentials,
         compromisedHost.localAIAgent,
@@ -419,6 +450,7 @@ category AI {
             -> aiServiceAPISuccess
 
         & aiServiceAPISuccess
+            tactic info: "Command and Control"
             user info: "AML.T0096 - AI Service API"
         
         
@@ -431,24 +463,30 @@ category AI {
     asset ExternalHarm {
         
         | externalHarms
+            tactic info: "Impact"
             user info: "AML.T0048 - External Harms"
         
         | financialHarm
+            tactic info: "Impact"
             user info: "AML.T0048.000 - External Harms: Financial Harm"
             
         | reputationalHarm
+            tactic info: "Impact"
             user info: "AML.T0048.001 - External Harms: Reputational Harm"
         
         | societalHarm
+            tactic info: "Impact"
             user info: "AML.T0048.002 - External Harms: Societal Harm"
         
         | userHarm
+            tactic info: "Impact"
             user info: "AML.T0048.003 - External Harms: User Harm"
 
         | aiIntellectualPropertyTheft @hidden
             -> aiIntellectualPropertyTheftSuccess
 
         & aiIntellectualPropertyTheftSuccess
+            tactic info: "Impact"
             user info: "AML.T0048.004 - AI Intellectual Property Theft"
             -> adversarialSample.blackBoxTransfer,
             externalHarms,
@@ -477,6 +515,7 @@ category AI {
             -> searchOpenTechnicalDatabasesSuccess
 
         & searchOpenTechnicalDatabasesSuccess
+            tactic info: "Reconnaissance"
             user info: "AML.T0000 - Search Open Technical Databases"
         -> publicArtifacts.acquirePublicAIArtifacts,
         publicArtifacts.models,
@@ -486,6 +525,7 @@ category AI {
         activeScanResearch.activeScanning
             
         | prePrintRepositories
+        tactic info: "Reconnaissance"
         user info: "AML.T0000.001 - Search Open Technical Databases: Pre-Print Repositories"
         -> trainingData.datasets
         
@@ -493,6 +533,7 @@ category AI {
             -> scanDatabasesSuccess
 
         & scanDatabasesSuccess
+            tactic info: "Reconnaissance"
             user info: "AML.T0000.003 - Search Open Technical Databases: Scan Databases"
         -> publicLLMApp.misconfiguredOrPubliclyExposedAIServices,
         publicExploit.exploits
@@ -501,6 +542,7 @@ category AI {
             -> searchOpenAIVulnerabilityAnalysisSuccess
 
         & searchOpenAIVulnerabilityAnalysisSuccess
+            tactic info: "Reconnaissance"
             user info: "AML.T0001 - Search Open AI Vulnerability Analysis"
         -> searchVictimOwnedWebsites,
         publicLLMApp.aiEnabledProductOrService
@@ -509,6 +551,7 @@ category AI {
             -> searchVictimOwnedWebsitesSuccess
 
         & searchVictimOwnedWebsitesSuccess
+            tactic info: "Reconnaissance"
             user info: "AML.T0003 - Search Victim-Owned Websites"
         -> targetProduct.aiEnabledProductOrService,
         searchOpenWebsitesDomains
@@ -517,6 +560,7 @@ category AI {
             -> searchApplicationRepositoriesSuccess
 
         & searchApplicationRepositoriesSuccess
+            tactic info: "Reconnaissance"
             user info: "AML.T0004 - Search Application Repositories"
         -> publicArtifacts.models,
         registryTarget.exploitPublicFacingApplication,
@@ -526,6 +570,7 @@ category AI {
             -> activeScanningSuccess
 
         & activeScanningSuccess
+            tactic info: "Reconnaissance"
             user info: "AML.T0006 - Active Scanning"
         -> targetCluster.exploitPublicFacingApplication,
         geminiConfiguration.activationTriggers,
@@ -536,6 +581,7 @@ category AI {
         evaluationApplication.exploitPublicFacingApplication
         
         | probeAIAgentTriggerChannels
+        tactic info: "Reconnaissance"
         user info: "AML.T0006.003 - Probe AI Agent Trigger Channels"
         -> craftedPrompt.llmPromptCrafting
         
@@ -543,6 +589,7 @@ category AI {
             -> gatherRAGIndexedTargetsSuccess
 
         & gatherRAGIndexedTargetsSuccess
+            tactic info: "Reconnaissance"
             user info: "AML.T0064 - Gather RAG-Indexed Targets"
         -> publicLLMApp.aiEnabledProductOrService
         
@@ -550,6 +597,7 @@ category AI {
             -> searchOpenWebsitesDomainsSuccess
 
         & searchOpenWebsitesDomainsSuccess
+            tactic info: "Reconnaissance"
             user info: "AML.T0095 - Search Open Websites/Domains"
         -> craftedPrompt.llmPromptCrafting,
         relayDomain.domains,
@@ -559,6 +607,7 @@ category AI {
             -> codeRepositoriesSuccess
 
         & codeRepositoriesSuccess
+            tactic info: "Reconnaissance"
             user info: "AML.T0095.000 - Search Open Websites/Domains: Code Repositories"
         -> publicArtifacts.aiAgentConfiguration,
         claudeConfiguration.toolDefinitions,
@@ -597,6 +646,7 @@ category AI {
             -> datasetsSuccess
 
         & datasetsSuccess
+            tactic info: "Resource Development"
             user info: "AML.T0002.000 - Acquire Public AI Artifacts: Datasets"
             -> proxyModel.createProxyAIModel,
                publicArtifacts.models,
@@ -606,6 +656,7 @@ category AI {
             -> poisonTrainingDataSuccess
 
         & poisonTrainingDataSuccess
+            tactic info: "Persistence"
             user info: "AML.T0020 - Poison Training Data"
             -> integrityTarget.erodeAIModelIntegrity,
             publisher.publishPoisonedDatasets
@@ -614,6 +665,7 @@ category AI {
             -> erodeDatasetIntegritySuccess
 
         & erodeDatasetIntegritySuccess
+            tactic info: "Impact"
             user info: "AML.T0059 - Erode Dataset Integrity"
             -> modelIntegrityTarget.erodeAIModelIntegrity
             
@@ -652,12 +704,14 @@ category AI {
     asset AIDomainInfrastructure {
         
         | domains
+        tactic info: "Resource Development"
         user info: "AML.T0008.002 - Acquire Infrastructure: Domains"
         -> poisonedData.poisonTrainingData,
         craftedPrompt.llmPromptCrafting,
         stagedCapability.stageCapabilities
         
         | masquerading
+        tactic info: "Defense Evasion"
         user info: "AML.T0074 - Masquerading"
         -> tool.aiAgentToolInvocation
     }
@@ -668,6 +722,7 @@ category AI {
             -> generateDeepfakesSuccess
 
         & generateDeepfakesSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0088 - Generate Deepfakes"
         -> account.establishAccounts,
         relatedDeepfake.generateDeepfakes,
@@ -690,11 +745,13 @@ category AI {
             -> exploitPublicFacingApplicationSuccess
 
         & exploitPublicFacingApplicationSuccess
+            tactic info: "Initial Access"
             user info: "AML.T0049 - Exploit Public-Facing Application"
         -> artifactDiscovery.discoverAIArtifacts
         
         
         | containerRegistry
+        tactic info: "Initial Access"
         user info: "AML.T0010.004 - Container Registry"
         -> deploymentTarget.evadeAIModel
         
@@ -710,6 +767,7 @@ category AI {
             -> generativeAISuccess
 
         & generativeAISuccess
+            tactic info: "Resource Development"
             user info: "AML.T0016.002 - Obtain Capabilities: Generative AI"
         -> softwareTool.softwareTools,
         deepfake.generateDeepfakes,
@@ -736,15 +794,18 @@ category AI {
             -> obtainCapabilitiesSuccess
 
         & obtainCapabilitiesSuccess
+            tactic info: "Resource Development"
             user info: "AML.T0016 - Obtain Capabilities"
         -> deepfake.generateDeepfakes,
         stagedCapability.stageCapabilities
         
         | aiAgentTools
+        tactic info: "Resource Development"
         user info: "AML.T0016.004 - Obtain Capabilities: AI Agent Tools"
         -> developedCapability.developAIAgentTools
         
         | exploits
+        tactic info: "Resource Development"
         user info: "AML.T0016.003 - Obtain Capabilities: Exploits"
         -> scanResearch.activeScanning,
         technicalResearch.searchOpenTechnicalDatabases
@@ -760,6 +821,7 @@ category AI {
             -> ragPoisoningSuccess
 
         & ragPoisoningSuccess
+            tactic info: "Persistence"
             user info: "AML.T0070 - RAG Poisoning"
         -> triggeredConversation.triggeredPromptInjection,
         indirectConversation.indirectPromptInjection,
@@ -769,6 +831,7 @@ category AI {
             -> falseRAGEntryInjectionSuccess
 
         & falseRAGEntryInjectionSuccess
+            tactic info: "Defense Evasion"
             user info: "AML.T0071 - False RAG Entry Injection"
         -> triggeredConversation.indirectPromptInjection
         
@@ -776,6 +839,7 @@ category AI {
             -> ragCredentialHarvestingSuccess
 
         & ragCredentialHarvestingSuccess
+            tactic info: "Credential Access"
             user info: "AML.T0082 - RAG Credential Harvesting"
         -> renderedResponse.llmResponseRendering
         
@@ -784,6 +848,7 @@ category AI {
             -> ragDatabasesSuccess
 
         & ragDatabasesSuccess
+            tactic info: "Collection"
             user info: "AML.T0085.000 - Data from AI Services: RAG Databases"
         -> exfiltration.exfiltrationViaCyberMeans,
         agentTool.aiAgentTools,
@@ -838,6 +903,7 @@ category AI {
             -> aiEnabledProductOrServiceSuccess
 
         & aiEnabledProductOrServiceSuccess
+            tactic info: "AI Model Access"
             user info: "AML.T0047 - AI-Enabled Product or Service"
         -> poisoningSupplyChain.aiSupplyChainCompromiseData
         
@@ -845,6 +911,7 @@ category AI {
             -> erodeAIModelIntegritySuccess
 
         & erodeAIModelIntegritySuccess
+            tactic info: "Impact"
             user info: "AML.T0031 - Erode AI Model Integrity"
         
         
@@ -888,11 +955,13 @@ category AI {
         +> escapeToHost
         
         | escapeToHost
+        tactic info: "Privilege Escalation"
         user info: "AML.T0105 - Escape to Host"
         -> commandAndScriptingInterpreter,
         c2.cyberCommunicationChannel
         
         | localAIAgent
+        tactic info: "Impact"
         user info: "AML.T0112.000 - Machine Compromise: Local AI Agent"
         
         
@@ -912,6 +981,7 @@ category AI {
             -> denialOfAIServiceSuccess
 
         & denialOfAIServiceSuccess
+            tactic info: "Impact"
             user info: "AML.T0029 - Denial of AI Service"
         
         
@@ -943,6 +1013,7 @@ category AI {
             -> createProxyAIModelSuccess
 
         & createProxyAIModelSuccess
+            tactic info: "AI Attack Adaptation; Resource Development"
             user info: "AML.T0005 - Create Proxy AI Model"
             -> adversarialSample.manualModification,
             adversarialSample.whiteBoxOptimization,
@@ -952,12 +1023,14 @@ category AI {
             -> trainProxyViaGatheredAIArtifactsSuccess
 
         & trainProxyViaGatheredAIArtifactsSuccess
+            tactic info: "AI Attack Adaptation; Resource Development"
             user info: "AML.T0005.000 - Train Proxy via Gathered AI Artifacts"
 
         | trainProxyViaReplication @hidden
             -> trainProxyViaReplicationSuccess
 
         & trainProxyViaReplicationSuccess
+            tactic info: "AI Attack Adaptation; Resource Development"
             user info: "AML.T0005.001 - Train Proxy via Replication"
             -> externalHarm.aiIntellectualPropertyTheft,
                externalHarm.societalHarm,
@@ -1007,6 +1080,7 @@ category AI {
             -> discoverAIArtifactsSuccess
 
         & discoverAIArtifactsSuccess
+            tactic info: "Discovery"
             user info: "AML.T0007 - Discover AI Artifacts"
         -> attackImplementation.obtainAdversarialAIAttackImplementation,
         discoveredModel.fullAIModelAccess,
@@ -1028,6 +1102,7 @@ category AI {
             -> aiArtifactCollectionSuccess
 
         & aiArtifactCollectionSuccess
+            tactic info: "Collection"
             user info: "AML.T0035 - AI Artifact Collection"
         -> adversarialSample.craftAdversarialData,
         exfiltration.exfiltrationViaCyberMeans,
@@ -1056,6 +1131,7 @@ category AI {
             -> automatedCollectionSuccess
 
         & automatedCollectionSuccess
+            tactic info: "Collection"
             user info: "AML.T0126 - Automated Collection"
         -> dataStaged,
         exfiltration.exfiltrationViaCyberMeans
@@ -1064,6 +1140,7 @@ category AI {
             -> dataStagedSuccess
 
         & dataStagedSuccess
+            tactic info: "Collection"
             user info: "AML.T0127 - Data Staged"
         -> exfiltration.exfiltrationViaCyberMeans
         
@@ -1083,6 +1160,7 @@ category AI {
             -> exfiltrationViaCyberMeansSuccess
 
         & exfiltrationViaCyberMeansSuccess
+            tactic info: "Exfiltration"
             user info: "AML.T0025 - Exfiltration via Cyber Means"
         -> adversarialSample.whiteBoxOptimization,
         impact.aiIntellectualPropertyTheft,
@@ -1106,6 +1184,7 @@ category AI {
             -> acquirePublicAIArtifactsSuccess
 
         & acquirePublicAIArtifactsSuccess
+            tactic info: "Resource Development"
             user info: "AML.T0002 - Acquire Public AI Artifacts"
             -> capability.adversarialAIAttacks,
             integrityTarget.erodeAIModelIntegrity,
@@ -1115,6 +1194,7 @@ category AI {
             -> modelsSuccess
 
         & modelsSuccess
+            tactic info: "Resource Development"
             user info: "AML.T0002.001 - Acquire Public AI Artifacts: Models"
             -> targetService.aiModelInferenceAPIAccess,
             developmentWorkspace.aiDevelopmentWorkspaces,
@@ -1123,6 +1203,7 @@ category AI {
             ggufCapability.adversarialAIAttacks
             
         | aiAgentConfiguration
+            tactic info: "Resource Development"
             user info: "AML.T0002.002 - Acquire Public AI Artifacts: AI Agent Configuration"
             -> targetApplication.specialCharacterSets
         
@@ -1143,6 +1224,7 @@ category AI {
     asset AIDevelopmentWorkspace {
         
         | aiDevelopmentWorkspaces
+        tactic info: "Resource Development"
         user info: "AML.T0008.000 - Acquire Infrastructure: AI Development Workspaces"
         -> proxyModel.trainProxyViaGatheredAIArtifacts
     }
@@ -1151,6 +1233,7 @@ category AI {
     asset AdversarialCapability {
         
         | developCapabilities
+        tactic info: "Resource Development"
         user info: "AML.T0017 - Develop Capabilities"
         -> compromisedSoftware.aiSupplyChainCompromiseSoftware,
         obfuscatedPrompt.llmPromptObfuscation,
@@ -1167,6 +1250,7 @@ category AI {
         
         
         | adversarialAIAttacks
+            tactic info: "Resource Development"
             user info: "AML.T0017.000 - Develop Capabilities: Adversarial AI Attacks"
             -> generatedSample.blackBoxOptimization,
             manualSample.manualModification,
@@ -1179,16 +1263,19 @@ category AI {
             -> autonomousExploitDevelopmentSuccess
 
         & autonomousExploitDevelopmentSuccess
+            tactic info: "Resource Development"
             user info: "AML.T0017.001 - Autonomous Exploit Development"
         -> remoteService.exploitationOfRemoteServices,
         pipeline.exploitAutomatedArtifactProcessingPipeline,
         publicTarget.exploitPublicFacingApplication
         
         | developAIAgentTools
+        tactic info: "Resource Development"
         user info: "AML.T0017.002 - Develop Capabilities: AI Agent Tools"
         -> reasoningService.aiModelInferenceAPIAccess
         
         | malware
+        tactic info: "Resource Development"
         user info: "AML.T0017.003 - Develop Capabilities: Malware"
         -> packageStaging.stageCapabilities
         
@@ -1202,6 +1289,7 @@ category AI {
     asset AdversarialAttackImplementation {
         
         | obtainAdversarialAIAttackImplementation
+            tactic info: "Resource Development"
             user info: "AML.T0016.000 - Obtain Capabilities: Adversarial AI Attack Implementations"
             -> adversarialSample.craftAdversarialData,
             softwareTool.softwareTools,
@@ -1212,6 +1300,7 @@ category AI {
     asset PhysicalCountermeasure {
         
         | physicalCountermeasures
+        tactic info: "Resource Development"
         user info: "AML.T0008.003 - Acquire Infrastructure: Physical Countermeasures"
         -> physicalEnvironment.physicalEnvironmentAccess
     }
@@ -1222,6 +1311,7 @@ category AI {
             -> physicalEnvironmentAccessSuccess
 
         & physicalEnvironmentAccessSuccess
+            tactic info: "AI Model Access"
             user info: "AML.T0041 - Physical Environment Access"
         -> targetModel.evadeAIModel
         
@@ -1238,6 +1328,7 @@ category AI {
             -> manualModificationSuccess
 
         & manualModificationSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0043.003 - Craft Adversarial Data: Manual Modification"
             -> targetModel.verifyAttack,
             evasionTarget.evadeAIModel
@@ -1246,6 +1337,7 @@ category AI {
             -> whiteBoxOptimizationSuccess
 
         & whiteBoxOptimizationSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0043.000 - Craft Adversarial Data: White-Box Optimization"
         -> inferenceTarget.aiModelInferenceAPIAccess,
         physicalCountermeasure.physicalCountermeasures,
@@ -1255,6 +1347,7 @@ category AI {
             -> blackBoxOptimizationSuccess
 
         & blackBoxOptimizationSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0043.001 - Craft Adversarial Data: Black-Box Optimization"
             -> targetModel.verifyAttack,
             edgeEvasionTarget.evadeAIModel
@@ -1263,6 +1356,7 @@ category AI {
             -> blackBoxTransferSuccess
 
         & blackBoxTransferSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0043.002 - Craft Adversarial Data: Black-Box Transfer"
             -> targetService.evadeAIModel,
             evasionTarget.evadeAIModel,
@@ -1272,6 +1366,7 @@ category AI {
             -> craftAdversarialDataSuccess
 
         & craftAdversarialDataSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0043 - Craft Adversarial Data"
             -> dataSupplyChain.aiSupplyChainCompromiseData,
                ctNetwork.attemptTransmittedDataManipulation,
@@ -1350,6 +1445,7 @@ category AI {
             -> aiSupplyChainCompromiseSuccess
 
         & aiSupplyChainCompromiseSuccess
+            tactic info: "Initial Access"
             user info: "AML.T0010 - AI Supply Chain Compromise"
         -> integrityTarget.unsafeAIArtifacts,
         nextSpearphishingViaSocialEngineeringLLMSocialEngineeringLLM.spearphishingViaSocialEngineeringLLM
@@ -1358,6 +1454,7 @@ category AI {
             -> aiSupplyChainCompromiseModelSuccess
 
         & aiSupplyChainCompromiseModelSuccess
+            tactic info: "Initial Access"
             user info: "AML.T0010.003 - AI Supply Chain Compromise: Model"
         -> trigger.insertBackdoorTrigger,
         integrityTarget.erodeAIModelIntegrity,
@@ -1409,6 +1506,7 @@ category AI {
             -> aiSupplyChainCompromiseSoftwareSuccess
 
         & aiSupplyChainCompromiseSoftwareSuccess
+            tactic info: "Initial Access"
             user info: "AML.T0010.001 - AI Supply Chain Compromise: AI Software"
         -> hostOS.dataFromLocalSystem,
         serviceOS.validAccounts,
@@ -1445,6 +1543,7 @@ category AI {
             -> insertBackdoorTriggerSuccess
 
         & insertBackdoorTriggerSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0043.004 - Insert Backdoor Trigger"
         -> physicalEnvironment.physicalEnvironmentAccess
         
@@ -1476,6 +1575,7 @@ category AI {
             -> evadeAIModelSuccess
 
         & evadeAIModelSuccess
+            tactic info: "Defense Evasion; Impact; Initial Access"
             user info: "AML.T0015 - Evade AI Model"
         -> externalHarm.financialHarm,
         externalHarm.userHarm,
@@ -1516,6 +1616,7 @@ category AI {
             -> aiModelInferenceAPIAccessSuccess
 
         & aiModelInferenceAPIAccessSuccess
+            tactic info: "AI Model Access"
             user info: "AML.T0040 - AI Model Inference API Access"
             -> proxyModel.trainProxyViaReplication
         
@@ -1526,6 +1627,7 @@ category AI {
             -> erodeAIModelIntegritySuccess
 
         & erodeAIModelIntegritySuccess
+            tactic info: "Impact"
             user info: "AML.T0031 - Erode AI Model Integrity"
             
         # m0002PredictiveAIOutputObfuscation [Disabled]
@@ -1556,6 +1658,7 @@ category AI {
             -> aiModelInferenceAPIAccessSuccess
 
         & aiModelInferenceAPIAccessSuccess
+            tactic info: "AI Model Access"
             user info: "AML.T0040 - AI Model Inference API Access"
         -> verifyAttack,
         blackBoxSample.blackBoxOptimization,
@@ -1571,6 +1674,7 @@ category AI {
             -> discoverAIModelOntologySuccess
 
         & discoverAIModelOntologySuccess
+            tactic info: "Discovery"
             user info: "AML.T0013 - Discover AI Model Ontology"
         -> ontologyData.datasets
         
@@ -1578,6 +1682,7 @@ category AI {
             -> exfiltrationViaAIInferenceAPISuccess
 
         & exfiltrationViaAIInferenceAPISuccess
+            tactic info: "Exfiltration"
             user info: "AML.T0024 - Exfiltration via AI Inference API"
         -> outputsFromAIModels
         
@@ -1585,6 +1690,7 @@ category AI {
             -> discoverLLMHallucinationsSuccess
 
         & discoverLLMHallucinationsSuccess
+            tactic info: "Discovery"
             user info: "AML.T0062 - Discover LLM Hallucinations"
         -> hallucinatedPublisher.publishHallucinatedEntities
         
@@ -1592,6 +1698,7 @@ category AI {
             -> discoverAIModelOutputsSuccess
 
         & discoverAIModelOutputsSuccess
+            tactic info: "Discovery"
             user info: "AML.T0063 - Discover AI Model Outputs"
         -> distillationPrompt.llmPromptCrafting
         
@@ -1599,6 +1706,7 @@ category AI {
             -> verifyAttackSuccess
 
         & verifyAttackSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0042 - Verify Attack"
         -> evadeAIModel,
         infiltrationTarget.promptInfiltrationViaPublicFacingApplication,
@@ -1608,6 +1716,7 @@ category AI {
             -> outputsFromAIModelsSuccess
 
         & outputsFromAIModelsSuccess
+            tactic info: "Collection"
             user info: "AML.T0135 - Outputs from AI Models"
         -> proxyModel.trainProxyViaReplication,
         verifyAttack
@@ -1671,11 +1780,13 @@ category AI {
     asset EnterpriseCompromiseTarget {
         
         | enterpriseEnvironmentDiscovery
+        tactic info: "Discovery"
         user info: "AML.T0089 - Enterprise Environment Discovery"
         -> unsecuredCredentials,
         nextExfiltrationViaCyberMeansAIExfiltration.exfiltrationViaCyberMeans
         
         | unsecuredCredentials
+        tactic info: "Credential Access"
         user info: "AML.T0055 - Unsecured Credentials"
         -> validAccounts,
         nextValidAccountsEnterpriseCompromiseTarget.validAccounts
@@ -1684,6 +1795,7 @@ category AI {
             -> validAccountsSuccess
 
         & validAccountsSuccess
+            tactic info: "Initial Access; Lateral Movement; Privilege Escalation"
             user info: "AML.T0012 - Valid Accounts"
         -> createAccount,
         federatedAccount.validAccounts,
@@ -1694,18 +1806,22 @@ category AI {
             -> createAccountSuccess
 
         & createAccountSuccess
+            tactic info: "Persistence"
             user info: "AML.T0125 - Create Account"
         -> dataFromInformationRepositories
         
         | compromiseAccounts
+        tactic info: "Resource Development"
         user info: "AML.T0139 - Compromise Accounts"
         -> distillationProxy.aiServiceProxies
         
         | dataFromInformationRepositories
+        tactic info: "Collection"
         user info: "AML.T0036 - Data from Information Repositories"
         -> dataFromLocalSystem
         
         | dataFromLocalSystem
+            tactic info: "Collection"
         user info: "AML.T0037 - Data from Local System"
         -> collector.automatedCollection
         
@@ -1722,6 +1838,7 @@ category AI {
             -> fullAIModelAccessSuccess
 
         & fullAIModelAccessSuccess
+            tactic info: "AI Model Access"
             user info: "AML.T0044 - Full AI Model Access"
         -> capability.adversarialAIAttacks
         
@@ -1729,6 +1846,7 @@ category AI {
             -> modifyAIModelArchitectureSuccess
 
         & modifyAIModelArchitectureSuccess
+            tactic info: "AI Attack Adaptation; Persistence"
             user info: "AML.T0018.001 - Manipulate AI Model: Modify AI Model Architecture"
         -> verifyAttack
         
@@ -1736,6 +1854,7 @@ category AI {
             -> verifyAttackSuccess
 
         & verifyAttackSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0042 - Verify Attack"
         -> modelSupplyChain.aiSupplyChainCompromiseModel
         
@@ -1775,10 +1894,12 @@ category AI {
     asset GGUFChatTemplate {
         
         | modifyPromptConstructionLogic
+        tactic info: "AI Attack Adaptation; Persistence"
         user info: "AML.T0018.003 - Modify Prompt Construction Logic"
         -> masquerading
         
         | masquerading
+        tactic info: "Defense Evasion"
         user info: "AML.T0074 - Masquerading"
         -> publisher.publishPoisonedModels
     }
@@ -1790,6 +1911,7 @@ category AI {
             -> unsafeAIArtifactsSuccess
 
         & unsafeAIArtifactsSuccess
+            tactic info: "Execution"
             user info: "AML.T0011.000 - User Execution: Unsafe AI Artifacts"
         -> executionHost.masquerading,
         c2.cyberCommunicationChannel,
@@ -1799,6 +1921,7 @@ category AI {
             -> poisonAIModelSuccess
 
         & poisonAIModelSuccess
+            tactic info: "AI Attack Adaptation; Persistence"
             user info: "AML.T0018.000 - Manipulate AI Model: Poison AI Model"
         -> verifyAttack,
         impact.externalHarms,
@@ -1808,6 +1931,7 @@ category AI {
             -> modifyAIModelArchitectureSuccess
 
         & modifyAIModelArchitectureSuccess
+            tactic info: "AI Attack Adaptation; Persistence"
             user info: "AML.T0018.001 - Manipulate AI Model: Modify AI Model Architecture"
         -> registrySupplyChain.containerRegistry
         
@@ -1815,6 +1939,7 @@ category AI {
             -> embedMalwareSuccess
 
         & embedMalwareSuccess
+            tactic info: "AI Attack Adaptation; Persistence"
             user info: "AML.T0018.002 - Manipulate AI Model: Embed Malware"
         -> publisher.publishPoisonedModels
         
@@ -1822,6 +1947,7 @@ category AI {
             -> erodeAIModelIntegritySuccess
 
         & erodeAIModelIntegritySuccess
+            tactic info: "Impact"
             user info: "AML.T0031 - Erode AI Model Integrity"
         -> impact.reputationalHarm,
         ggufRenderedResponse.trustedOutputComponentsManipulation
@@ -1830,6 +1956,7 @@ category AI {
             -> verifyAttackSuccess
 
         & verifyAttackSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0042 - Verify Attack"
         -> publisher.publishPoisonedModels
         
@@ -1837,11 +1964,13 @@ category AI {
             -> fullAIModelAccessSuccess
 
         & fullAIModelAccessSuccess
+            tactic info: "AI Model Access"
             user info: "AML.T0044 - Full AI Model Access"
         -> impact.aiIntellectualPropertyTheft,
         whiteBoxSample.whiteBoxOptimization
         
         | corruptAIModel
+        tactic info: "Defense Evasion"
         user info: "AML.T0076 - Corrupt AI Model"
         -> poisonedModelSupplyChain.aiSupplyChainCompromise
         
@@ -1940,6 +2069,7 @@ category AI {
             -> publishPoisonedDatasetsSuccess
 
         & publishPoisonedDatasetsSuccess
+            tactic info: "Resource Development"
             user info: "AML.T0115.000 - Publish Poisoned AI Artifacts: Datasets"
         -> targetDataset.erodeDatasetIntegrity
         
@@ -1960,6 +2090,7 @@ category AI {
             -> publishPoisonedModelsSuccess
 
         & publishPoisonedModelsSuccess
+            tactic info: "Resource Development"
             user info: "AML.T0115.001 - Publish Poisoned AI Artifacts: Models"
         -> modelSupplyChain.aiSupplyChainCompromiseModel,
         poisonedModel.corruptAIModel
@@ -1977,6 +2108,7 @@ category AI {
     asset HallucinatedEntityPublisher {
         
         | publishHallucinatedEntities
+        tactic info: "Resource Development"
         user info: "AML.T0060 - Publish Hallucinated Entities"
         -> compromisedSoftware.aiSupplyChainCompromiseSoftware
     }
@@ -1987,6 +2119,7 @@ category AI {
             -> localAIAgentSuccess
 
         & localAIAgentSuccess
+            tactic info: "Impact"
             user info: "AML.T0112.000 - Machine Compromise: Local AI Agent"
         
         
@@ -2001,6 +2134,7 @@ category AI {
             -> evadeAIModelSuccess
 
         & evadeAIModelSuccess
+            tactic info: "Defense Evasion; Impact; Initial Access"
             user info: "AML.T0015 - Evade AI Model"
             -> externalHarm.financialHarm,
             externalHarm.userHarm,
@@ -2011,6 +2145,7 @@ category AI {
             -> verifyAttackSuccess
 
         & verifyAttackSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0042 - Verify Attack"
             -> evadeAIModel
         
@@ -2018,6 +2153,7 @@ category AI {
             -> aiEnabledProductOrServiceSuccess
 
         & aiEnabledProductOrServiceSuccess
+            tactic info: "AI Model Access"
             user info: "AML.T0047 - AI-Enabled Product or Service"
             -> discoverAIModelOutputs,
             labeledDataset.datasets
@@ -2026,6 +2162,7 @@ category AI {
             -> directPromptInjectionSuccess
 
         & directPromptInjectionSuccess
+            tactic info: "Execution"
             user info: "AML.T0051.000 - LLM Prompt Injection: Direct"
             -> evadeAIModel
         
@@ -2033,6 +2170,7 @@ category AI {
             -> discoverAIModelOutputsSuccess
 
         & discoverAIModelOutputsSuccess
+            tactic info: "Discovery"
             user info: "AML.T0063 - Discover AI Model Outputs"
             -> capability.adversarialAIAttacks,
             proxyModel.trainProxyViaReplication
@@ -2110,6 +2248,7 @@ category AI {
             -> aiEnabledProductOrServiceSuccess
 
         & aiEnabledProductOrServiceSuccess
+            tactic info: "AI Model Access"
             user info: "AML.T0047 - AI-Enabled Product or Service"
         -> directPromptInjection,
         specialCharacterSets,
@@ -2122,10 +2261,12 @@ category AI {
             -> verifyAttackSuccess
 
         & verifyAttackSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0042 - Verify Attack"
         -> promptInfiltrationViaPublicFacingApplication
         
         | exploitPublicFacingApplication
+        tactic info: "Initial Access"
         user info: "AML.T0049 - Exploit Public-Facing Application"
         -> directPromptInjection,
         resourceDiscovery.enterpriseResourceDiscovery,
@@ -2137,6 +2278,7 @@ category AI {
             -> directPromptInjectionSuccess
 
         & directPromptInjectionSuccess
+            tactic info: "Execution"
             user info: "AML.T0051.000 - LLM Prompt Injection: Direct"
         -> verifyAttack,
         agentContext.contextPoisoningThread,
@@ -2149,6 +2291,7 @@ category AI {
             -> specialCharacterSetsSuccess
 
         & specialCharacterSetsSuccess
+            tactic info: "Discovery"
             user info: "AML.T0069.000 - Discover LLM System Information: Special Character Sets"
         -> systemInstructionKeywords
         
@@ -2156,6 +2299,7 @@ category AI {
             -> systemInstructionKeywordsSuccess
 
         & systemInstructionKeywordsSuccess
+            tactic info: "Discovery"
             user info: "AML.T0069.001 - Discover LLM System Information: System Instruction Keywords"
         -> craftedPayload.retrievalContentCrafting,
         craftedPayload.llmPromptCrafting
@@ -2164,6 +2308,7 @@ category AI {
             -> systemPromptSuccess
 
         & systemPromptSuccess
+            tactic info: "Discovery"
             user info: "AML.T0069.002 - Discover LLM System Information: System Prompt"
         -> tool.aiAgentToolCredentialHarvesting
         
@@ -2171,6 +2316,7 @@ category AI {
             -> promptInfiltrationViaPublicFacingApplicationSuccess
 
         & promptInfiltrationViaPublicFacingApplicationSuccess
+            tactic info: "Initial Access; Persistence"
             user info: "AML.T0093 - Prompt Infiltration via Public-Facing Application"
         -> tool.aiAgentToolInvocation,
         ragStore.ragPoisoning,
@@ -2183,6 +2329,7 @@ category AI {
         nextUserExecutionAIUserExecution.userExecution
         
         | misconfiguredOrPubliclyExposedAIServices
+        tactic info: "Initial Access"
         user info: "AML.T0132 - Misconfigured or Publicly Exposed AI Services"
         -> agentConfiguration.credentialsFromAIAgentConfiguration
         
@@ -2241,6 +2388,7 @@ category AI {
             -> aiEnabledProductOrServiceSuccess
 
         & aiEnabledProductOrServiceSuccess
+            tactic info: "AI Model Access"
             user info: "AML.T0047 - AI-Enabled Product or Service"
         -> directPromptInjection
         
@@ -2248,6 +2396,7 @@ category AI {
             -> directPromptInjectionSuccess
 
         & directPromptInjectionSuccess
+            tactic info: "Execution"
             user info: "AML.T0051.000 - LLM Prompt Injection: Direct"
         -> tool.aiAgentToolInvocation,
         conversation.llmJailbreak,
@@ -2258,6 +2407,7 @@ category AI {
             -> deployAIAgentSuccess
 
         & deployAIAgentSuccess
+            tactic info: "Execution"
             user info: "AML.T0103 - Deploy AI Agent"
         -> directPromptInjection,
         campaignAutonomousAgent.autonomousAttackPathAdaptation
@@ -2266,6 +2416,7 @@ category AI {
             -> aiAgentCommandAndControlSuccess
 
         & aiAgentCommandAndControlSuccess
+            tactic info: "Command and Control"
             user info: "AML.T0108 - AI Agent"
         -> machineCompromise.localAIAgent
         
@@ -2273,6 +2424,7 @@ category AI {
             -> aiAgentResponseBiasingSuccess
 
         & aiAgentResponseBiasingSuccess
+            tactic info: "Impact"
             user info: "AML.T0130 - AI Agent Response Biasing"
         
         # m0013CodeSigning [Disabled]
@@ -2305,6 +2457,7 @@ category AI {
             -> autonomousReconnaissanceSuccess
 
         & autonomousReconnaissanceSuccess
+            tactic info: "Reconnaissance"
             user info: "AML.T0116 - Autonomous Reconnaissance"
         -> exploitCapability.autonomousExploitDevelopment,
         scanResearch.activeScanning,
@@ -2318,6 +2471,7 @@ category AI {
             -> autonomousAttackPathAdaptationSuccess
 
         & autonomousAttackPathAdaptationSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0117 - Autonomous Attack-Path Adaptation"
         -> sharedArtifact.communicationViaSharedArtifacts,
         reconAgent.autonomousReconnaissance,
@@ -2360,17 +2514,20 @@ category AI {
             -> modifyAIAgentConfigurationSuccess
 
         & modifyAIAgentConfigurationSuccess
+            tactic info: "Defense Evasion; Persistence"
             user info: "AML.T0081 - Modify AI Agent Configuration"
         -> propagation.llmPromptPropagation,
         agentServiceHost.escapeToHost,
         targetAgent.directPromptInjection
         
         | credentialsFromAIAgentConfiguration
+        tactic info: "Credential Access"
         user info: "AML.T0083 - Credentials from AI Agent Configuration"
         -> exfiltrationTool.exfiltrationViaAIAgentToolInvocation,
         promptConversation.indirectPromptInjection
         
         | embeddedKnowledge
+        tactic info: "Discovery"
         user info: "AML.T0084.000 - Discover AI Agent Configuration: Embedded Knowledge"
         -> toolDefinitions
         
@@ -2378,6 +2535,7 @@ category AI {
             -> toolDefinitionsSuccess
 
         & toolDefinitionsSuccess
+            tactic info: "Discovery"
             user info: "AML.T0084.001 - Discover AI Agent Configuration: Tool Definitions"
         -> targetApplication.aiEnabledProductOrService,
         craftedPrompt.llmPromptCrafting,
@@ -2387,6 +2545,7 @@ category AI {
             -> activationTriggersSuccess
 
         & activationTriggersSuccess
+            tactic info: "Discovery"
             user info: "AML.T0084.002 - Discover AI Agent Configuration: Activation Triggers"
         -> toolDefinitions,
         craftedPrompt.llmPromptCrafting
@@ -2395,6 +2554,7 @@ category AI {
             -> callChainsSuccess
 
         & callChainsSuccess
+            tactic info: "Discovery"
             user info: "AML.T0084.003 - Discover AI Agent Configuration: Call Chains"
         -> craftedPrompt.llmPromptCrafting
         
@@ -2418,6 +2578,7 @@ category AI {
             -> contextPoisoningMemorySuccess
 
         & contextPoisoningMemorySuccess
+            tactic info: "Persistence"
             user info: "AML.T0080.000 - AI Agent Context Poisoning: Memory"
         -> conversation.manipulateUserLLMChatHistory,
         persistentApplication.promptInfiltrationViaPublicFacingApplication,
@@ -2427,6 +2588,7 @@ category AI {
             -> contextPoisoningThreadSuccess
 
         & contextPoisoningThreadSuccess
+            tactic info: "Persistence"
             user info: "AML.T0080.001 - AI Agent Context Poisoning: Thread"
         -> externalHarm.userHarm,
         contextPoisoningMemory,
@@ -2455,6 +2617,7 @@ category AI {
             -> publishPoisonedAIAgentToolsSuccess
 
         & publishPoisonedAIAgentToolsSuccess
+            tactic info: "Resource Development"
             user info: "AML.T0115.002 - Publish Poisoned AI Artifacts: AI Agent Tools"
         -> aiSupplyChainReputationInflation,
         aiSupplyChainRugPull,
@@ -2462,10 +2625,12 @@ category AI {
         
         
         | aiSupplyChainReputationInflation
+        tactic info: "Defense Evasion"
         user info: "AML.T0111 - AI Supply Chain Reputation Inflation"
         -> aiAgentToolSupplyChainCompromise
         
         | aiSupplyChainRugPull
+        tactic info: "Defense Evasion"
         user info: "AML.T0109 - AI Supply Chain Rug Pull"
         -> aiAgentToolSupplyChainCompromise
         
@@ -2474,16 +2639,19 @@ category AI {
             -> aiAgentToolSupplyChainCompromiseSuccess
 
         & aiAgentToolSupplyChainCompromiseSuccess
+            tactic info: "Initial Access"
             user info: "AML.T0010.005 - Supply Chain Compromise: AI Agent Tool"
         -> definitionAndInstructions,
         implementation
         
         
         | definitionAndInstructions
+        tactic info: "Persistence"
         user info: "AML.T0110.000 - AI Agent Tool Poisoning: Definition and Instructions"
         -> userExecution.poisonedAIAgentTool
         
         | implementation
+        tactic info: "Persistence"
         user info: "AML.T0110.001 - AI Agent Tool Poisoning: Implementation"
         -> userExecution.poisonedAIAgentTool
         
@@ -2504,6 +2672,7 @@ category AI {
             -> autonomousAttackOrchestrationSuccess
 
         & autonomousAttackOrchestrationSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0124 - Autonomous Attack Orchestration"
         -> planner.autonomousAttackPathAdaptation
         
@@ -2544,6 +2713,7 @@ category AI {
             -> directAgentCommunicationSuccess
 
         & directAgentCommunicationSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0118.001 - Autonomous AI Agent Communication: Direct Agent Communication"
         -> reconAgent.autonomousReconnaissance
         
@@ -2564,6 +2734,7 @@ category AI {
     asset CraftedAIAssistantLink {
         
         | craftedAIAssistantLinks
+        tactic info: "Initial Access"
         user info: "AML.T0131 - Crafted AI Assistant Links"
         -> injectedPrompt.llmPromptObfuscation
     }
@@ -2575,10 +2746,12 @@ category AI {
             -> llmPromptSelfReplicationSuccess
 
         & llmPromptSelfReplicationSuccess
+            tactic info: "Persistence"
             user info: "AML.T0061 - LLM Prompt Self-Replication"
         -> propagation.llmPromptPropagation
 
         | llmPromptCrafting
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0065 - LLM Prompt Crafting"
             -> aiAgent.aiEnabledProductOrService,
             browserPreparation.developMalware,
@@ -2604,6 +2777,7 @@ category AI {
             -> retrievalContentCraftingSuccess
 
         & retrievalContentCraftingSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0066 - Retrieval Content Crafting"
             -> llmPromptCrafting
             
@@ -2611,6 +2785,7 @@ category AI {
             -> llmPromptObfuscationSuccess
 
         & llmPromptObfuscationSuccess
+            tactic info: "Defense Evasion"
             user info: "AML.T0068 - LLM Prompt Obfuscation"
             -> indirectConversation.indirectPromptInjection,
             ragStore.ragPoisoning,
@@ -2647,6 +2822,8 @@ category AI {
     asset PromptManipulationNetwork extends InternalNetwork {
         
         & transmittedDataManipulation
+            tactic info: "Impact"
+            technique info: "T1565.002 - Data Manipulation: Transmitted Data Manipulation"
         +> llmConversation.llmPromptInjection
     }
     
@@ -2656,6 +2833,7 @@ category AI {
             -> llmPromptPropagationSuccess
 
         & llmPromptPropagationSuccess
+            tactic info: "Lateral Movement"
             user info: "AML.T0143 - LLM Prompt Propagation"
         -> targetAgent.directPromptInjection
         
@@ -2691,6 +2869,7 @@ category AI {
             -> llmPromptInjectionSuccess
 
         & llmPromptInjectionSuccess
+            tactic info: "Execution"
             user info: "AML.T0051 - LLM Prompt Injection"
         -> agentContext.contextPoisoningThread,
         agentConfig.embeddedKnowledge
@@ -2699,6 +2878,7 @@ category AI {
             -> indirectPromptInjectionSuccess
 
         & indirectPromptInjectionSuccess
+            tactic info: "Execution"
             user info: "AML.T0051.001 - LLM Prompt Injection: Indirect"
         -> socialEngineering.spearphishingViaSocialEngineeringLLM,
         tool.aiAgentToolInvocation,
@@ -2715,6 +2895,7 @@ category AI {
             -> triggeredPromptInjectionSuccess
 
         & triggeredPromptInjectionSuccess
+            tactic info: "Execution"
             user info: "AML.T0051.002 - LLM Prompt Injection: Triggered"
         -> llmJailbreak,
         agentConfig.activationTriggers,
@@ -2725,6 +2906,7 @@ category AI {
             -> llmJailbreakSuccess
 
         & llmJailbreakSuccess
+            tactic info: "Defense Evasion; Privilege Escalation"
             user info: "AML.T0054 - LLM Jailbreak"
         -> selfReplicatingPrompt.llmPromptSelfReplication,
         ragData.ragDatabases,
@@ -2736,6 +2918,7 @@ category AI {
         distillationInference.exfiltrationViaAIInferenceAPI
         
         | manipulateUserLLMChatHistory
+        tactic info: "Defense Evasion"
         user info: "AML.T0092 - Manipulate User LLM Chat History"
         -> externalHarm.financialHarm,
         externalHarm.userHarm,
@@ -2743,6 +2926,7 @@ category AI {
         exfiltration.exfiltrationViaCyberMeans
         
         | delayExecutionOfLLMInstructions
+        tactic info: "Defense Evasion"
         user info: "AML.T0094 - Delay Execution of LLM Instructions"
         -> tool.aiAgentToolInvocation
         
@@ -2792,6 +2976,7 @@ category AI {
     asset LLMStagedCapability {
         
         | stageCapabilities
+        tactic info: "Resource Development"
         user info: "AML.T0079 - Stage Capabilities"
         -> browser.driveByCompromise,
         craftedPrompt.llmPromptCrafting,
@@ -2817,6 +3002,7 @@ category AI {
             -> spearphishingViaSocialEngineeringLLMSuccess
 
         & spearphishingViaSocialEngineeringLLMSuccess
+            tactic info: "Initial Access; Lateral Movement"
             user info: "AML.T0052.000 - Spearphishing via Social Engineering LLM"
         -> externalHarm.userHarm
         
@@ -2833,16 +3019,19 @@ category AI {
     asset LLMRenderedResponse {
         
         | trustedOutputComponentsManipulation
+        tactic info: "Defense Evasion"
         user info: "AML.T0067 - LLM Trusted Output Components Manipulation"
         -> externalHarm.userHarm,
         llmResponseRendering,
         ggufAgentTool.aiAgentToolInvocation
         
         | citations
+        tactic info: "Defense Evasion"
         user info: "AML.T0067.000 - Citations"
         -> externalHarm.financialHarm
         
         | llmResponseRendering
+        tactic info: "Exfiltration"
         user info: "AML.T0077 - LLM Response Rendering"
         -> externalHarm.userHarm,
         cyberExfiltration.exfiltrationViaCyberMeans,
@@ -2856,6 +3045,7 @@ category AI {
         aiAgentClickbait
         
         | aiAgentClickbait
+        tactic info: "Execution"
         user info: "AML.T0100 - AI Agent Clickbait"
         -> indirectConversation.indirectPromptInjection
         
@@ -2880,6 +3070,7 @@ category AI {
             -> exploitationOfRemoteServicesSuccess
 
         & exploitationOfRemoteServicesSuccess
+            tactic info: "Lateral Movement"
             user info: "AML.T0122 - Exploitation of Remote Services"
         -> autonomousAgent.autonomousAttackPathAdaptation
         
@@ -2903,10 +3094,12 @@ category AI {
             -> communicationViaSharedArtifactsSuccess
 
         & communicationViaSharedArtifactsSuccess
+            tactic info: "AI Attack Adaptation"
             user info: "AML.T0118.000 - Autonomous AI Agent Communication: Shared Artifacts"
         -> environment.aiAgentEnvironmentReconstruction
         
         | obfuscatedFilesOrInformation
+        tactic info: "Defense Evasion"
         user info: "AML.T0123 - Obfuscated Files or Information"
         -> repository.aiArtifactRepository,
         nextAiSupplyChainCompromiseAISupplyChainModel.aiSupplyChainCompromise
@@ -2935,6 +3128,7 @@ category AI {
             -> aiAgentEnvironmentReconstructionSuccess
 
         & aiAgentEnvironmentReconstructionSuccess
+            tactic info: "Persistence"
             user info: "AML.T0121 - AI Agent Environment Reconstruction"
         -> sharedArtifact.obfuscatedFilesOrInformation
         
@@ -2962,6 +3156,7 @@ category AI {
             -> exploitAutomatedArtifactProcessingPipelineSuccess
 
         & exploitAutomatedArtifactProcessingPipelineSuccess
+            tactic info: "Initial Access"
             user info: "AML.T0119 - Exploit Automated Artifact Processing Pipeline"
         -> hostOS.dataFromLocalSystem
         
@@ -2981,10 +3176,12 @@ category AI {
             -> aiArtifactRepositorySuccess
 
         & aiArtifactRepositorySuccess
+            tactic info: "Command and Control"
             user info: "AML.T0120 - AI Artifact Repository"
         -> repositoryOS.dataFromInformationRepositories
         
         | indicatorRemoval
+        tactic info: "Defense Evasion"
         user info: "AML.T0138 - Indicator Removal"
         
         # m0005ControlAccessAtRest [Disabled]
@@ -3004,6 +3201,7 @@ category AI {
             -> aiAgentToolInvocationSuccess
 
         & aiAgentToolInvocationSuccess
+            tactic info: "Execution; Lateral Movement; Privilege Escalation"
             user info: "AML.T0053 - AI Agent Tool Invocation"
             -> vectorStore.vulnerableFilterEvaluation,
             hostOS.unsecuredCredentials,
@@ -3026,6 +3224,7 @@ category AI {
             -> aiAgentToolsSuccess
 
         & aiAgentToolsSuccess
+            tactic info: "Collection"
             user info: "AML.T0085.001 - Data from AI Services: AI Agent Tools"
             -> exfiltrationTool.exfiltrationViaAIAgentToolInvocation
             
@@ -3034,6 +3233,7 @@ category AI {
             -> exfiltrationViaAIAgentToolInvocationSuccess
 
         & exfiltrationViaAIAgentToolInvocationSuccess
+            tactic info: "Exfiltration"
             user info: "AML.T0086 - Exfiltration via AI Agent Tool Invocation"
             -> impact.financialHarm,
             externalHarm.externalHarms,
@@ -3044,6 +3244,7 @@ category AI {
             -> aiAgentToolCredentialHarvestingSuccess
 
         & aiAgentToolCredentialHarvestingSuccess
+            tactic info: "Credential Access"
             user info: "AML.T0098 - AI Agent Tool Credential Harvesting"
             -> aiAgentToolInvocation,
             exfiltrationTool.exfiltrationViaAIAgentToolInvocation,
@@ -3053,6 +3254,7 @@ category AI {
             -> dataDestructionViaAIAgentToolInvocationSuccess
 
         & dataDestructionViaAIAgentToolInvocationSuccess
+            tactic info: "Impact"
             user info: "AML.T0101 - Data Destruction via AI Agent Tool Invocation"
         
         # m0020GenerativeAIGuardrails [Disabled]
@@ -3131,6 +3333,7 @@ category AI {
             -> aiSupplyChainCompromiseDataSuccess
 
         & aiSupplyChainCompromiseDataSuccess
+            tactic info: "Initial Access"
             user info: "AML.T0010.002 - AI Supply Chain Compromise: Data"
             -> trainingData.poisonTrainingData
         
@@ -3173,11 +3376,13 @@ category AI {
     asset AIClientOS extends OS {
         
         | validAccounts
+        tactic info: "Initial Access; Lateral Movement; Privilege Escalation"
         user info: "AML.T0012 - Valid Accounts"
         +> processDiscovery
         
         
         & processDiscovery
+        tactic info: "Discovery"
         user info: "AML.T0089 - Enterprise Environment Discovery"
         +> oSCredentialDumping
         
@@ -3224,6 +3429,7 @@ category AI {
             -> exploitPublicFacingApplicationSuccess
 
         & exploitPublicFacingApplicationSuccess
+            tactic info: "Initial Access"
             user info: "AML.T0049 - Exploit Public-Facing Application"
         -> artifactCollection.aiArtifactCollection
         
@@ -3306,6 +3512,7 @@ category AI {
             -> exploitPublicFacingApplicationSuccess
 
         & exploitPublicFacingApplicationSuccess
+            tactic info: "Initial Access"
             user info: "AML.T0049 - Exploit Public-Facing Application"
         -> unsecuredCredentials
         
@@ -3330,12 +3537,16 @@ category AI {
     asset AIDataAccessOS extends OS {
         
         | dataFromLocalSystem
+            tactic info: "Collection"
+            technique info: "T1005 - Data from Local System"
             +> ctImage.craftAdversarialData
     }
     
     asset ManipulableDataChannel extends InternalNetwork {
         
         & transmittedDataManipulation
+            tactic info: "Impact"
+            technique info: "T1565.002 - Data Manipulation: Transmitted Data Manipulation"
             +> adversarialDataInjection
         
         // The model is only evaded when the manipulated channel actually carries
@@ -3349,6 +3560,8 @@ category AI {
     asset AITrafficInterceptionOS extends OS {
         
         & manInTheMiddle
+            tactic info: "Collection; Credential Access"
+            technique info: "T1557 - Adversary-in-the-Middle"
         +> artifact.aiArtifactCollection
     }
     

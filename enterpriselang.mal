@@ -614,6 +614,8 @@ category Software {
                 os.rDPHijacking
 
         & transmittedDataManipulation //} //(24)]
+            tactic info: "Impact"
+            technique info: "T1565.002 - Data Manipulation: Transmitted Data Manipulation"
             user info: "By manipulating transmitted data, adversaries may attempt to affect a business process, organizational understanding, and decision making."
 
         | informationRepositories
@@ -1123,6 +1125,8 @@ category Software {
             ->  browserExtensions
 
         & browserExtensions //(0.85)]
+            tactic info: "Persistence"
+            technique info: "T1176.001 - Browser Extensions"
             user info: "Once the extension is installed, it can browse to websites in the background, steal all information that a user enters into a browser, to include credentials, and be used as an installer for a RAT for persistence." 
             developer info: "Source used for distribution result: https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=&cad=rja&uact=8&ved=2ahUKEwjQuta00ojqAhVGUZoKHT9YAygQFjAAegQIARAB&url=http%3A%2F%2Fmkto.cisco.com%2Frs%2F564-whv-323%2Fimages%2Fcisco-asr-2016.pdf&usg=AOvVaw1nLayTNlhdlV3tF_LfCxLf (Cisco 2016 Annual Security Report)"
             ->  service.os.userAccount.userInformation,
@@ -1183,6 +1187,8 @@ category Software {
     asset PromptInterceptBrowser extends Browser {
         
         & browserExtensions
+            tactic info: "Persistence"
+            technique info: "T1176.001 - Browser Extensions"
         +> captureOS.inputCapture
     }
 
@@ -1851,6 +1857,8 @@ category Software {
                 runtimeDataManipulation
 
         | dataFromLocalSystem
+            tactic info: "Collection"
+            technique info: "T1005 - Data from Local System"
             developer info: "Binary probability distribution. Distribution carried by Automated Collection."
             user info: "Adversaries may search local system sources, such as file systems or local databases, to find files of interest and sensitive data prior to Exfiltration."
             ->  attemptAutomatedCollection
@@ -2051,6 +2059,8 @@ category Software {
                 masquerading // hide malware and tools
 
         | inputCapture //(0.071)]
+            tactic info: "Collection; Credential Access"
+            technique info: "T1056 - Input Capture"
             user info: "Adversaries can use methods of capturing user input for obtaining credentials for Valid Accounts and information Collection that include keylogging and user input field interception."
             developer info: "Sources used for distribution result: https://www.statista.com/statistics/271037/distribution-of-most-common-malware-file-types/, https://www.rsaconference.com/industry-topics/blog/do-malware-authors-dream-of-original-code, http://keyllama.com/KeyLlamaUSB.pdf"
             ->  keylogging,
@@ -2080,6 +2090,8 @@ category Software {
         | attemptDynamicDataExchange
 
         & manInTheMiddle //(0.35)*Exponential(1)]
+            tactic info: "Collection; Credential Access"
+            technique info: "T1557 - Adversary-in-the-Middle"
             developer info: "Sources for distribution results: https://capec.mitre.org/data/definitions/94.html, https://www.csoonline.com/article/3340117/what-is-a-man-in-the-middle-attack-how-mitm-attacks-work-and-how-to-prevent-them.html#:~:text=Though%20not%20as%20common%20as,are%20difficult%20to%20come%20by."
             user info: "Adversaries may attempt to position themselves between two or more networked devices using a man-in-the-middle (MiTM) technique to support follow-on behaviors such as Network Sniffing or Transmitted Data Manipulation."
             ->  networkSniffing,
@@ -2763,6 +2775,8 @@ category Software {
             ->  automatedCollection
 
         & automatedCollection //(0.892)*Exponential(9.952)]
+            tactic info: "Collection"
+            technique info: "T1119 - Automated Collection"
             developer info: "Sources for distribution results available in the ../entrepriselang_probabilities/automatedCollection.md file"
             user info: "Once established within a system or network, an adversary may use automated techniques for collecting internal data."
             ->  dataCollected, 
@@ -3289,6 +3303,8 @@ category Software {
                 networkShareConnectionRemoval 
 
         | inputCapture //(0.071)]
+            tactic info: "Collection; Credential Access"
+            technique info: "T1056 - Input Capture"
             user info: "Adversaries can use methods of capturing user input for obtaining credentials for Valid Accounts and information Collection that include keylogging and user input field interception."
             developer info: "Sources used for distribution result: https://www.statista.com/statistics/271037/distribution-of-most-common-malware-file-types/, https://www.rsaconference.com/industry-topics/blog/do-malware-authors-dream-of-original-code, http://keyllama.com/KeyLlamaUSB.pdf"
             +>  credentialAPIHooking,
@@ -3300,6 +3316,8 @@ category Software {
                 attemptRemoteDesktopProtocol
 
         & manInTheMiddle //(0.35)*Exponential(1)]
+            tactic info: "Collection; Credential Access"
+            technique info: "T1557 - Adversary-in-the-Middle"
             developer info: "Sources for distribution results: https://capec.mitre.org/data/definitions/94.html, https://www.csoonline.com/article/3340117/what-is-a-man-in-the-middle-attack-how-mitm-attacks-work-and-how-to-prevent-them.html#:~:text=Though%20not%20as%20common%20as,are%20difficult%20to%20come%20by."
             user info: "Adversaries may attempt to position themselves between two or more networked devices using a man-in-the-middle (MiTM) technique to support follow-on behaviors such as Network Sniffing or Transmitted Data Manipulation."
             +>  attemptLLMNR_NBT_NS_PoisoningAndSMBRelay
@@ -5024,6 +5042,8 @@ category Software {
                 attemptClearCommandHistory  
 
         | inputCapture //(0.071)]
+            tactic info: "Collection; Credential Access"
+            technique info: "T1056 - Input Capture"
             user info: "Adversaries can use methods of capturing user input for obtaining credentials for Valid Accounts and information Collection that include keylogging and user input field interception."
             developer info: "Sources used for distribution result: https://www.statista.com/statistics/271037/distribution-of-most-common-malware-file-types/, https://www.rsaconference.com/industry-topics/blog/do-malware-authors-dream-of-original-code, http://keyllama.com/KeyLlamaUSB.pdf"
             +>  attemptGUIInputCapture
@@ -5352,9 +5372,13 @@ category Software {
     asset PromptCaptureOS extends OS {
         
         | inputCapture
+            tactic info: "Collection; Credential Access"
+            technique info: "T1056 - Input Capture"
         +> attemptAutomatedCollection
         
         & automatedCollection
+            tactic info: "Collection"
+            technique info: "T1119 - Automated Collection"
         +> computer.router.internalNetwork.attemptTransmittedDataManipulation
     }
 }
@@ -5407,6 +5431,8 @@ category Network {
             ->  transmittedDataManipulation
 
         & transmittedDataManipulation //} //(24)]
+            tactic info: "Impact"
+            technique info: "T1565.002 - Data Manipulation: Transmitted Data Manipulation"
             user info: "By manipulating transmitted data, adversaries may attempt to affect a business process, organizational understanding, and decision making. "
 
         & c2Connexion
@@ -5477,6 +5503,7 @@ category Network {
             user info: "Adversaries may search network shares on computers they have compromised to find files of interest."
             
         | wiFiNetworks
+            tactic info: "Initial Access"
             user info: "T1669 - Wi-Fi Networks"
             -> router.computer.os.manInTheMiddle
 
@@ -5650,6 +5677,8 @@ category Network {
             ->  transmittedDataManipulation
  
         & transmittedDataManipulation //} //(24)]
+            tactic info: "Impact"
+            technique info: "T1565.002 - Data Manipulation: Transmitted Data Manipulation"
             user info: "By manipulating transmitted data, adversaries may attempt to affect a business process, organizational understanding, and decision making."
             developer info: "Sources used for distribution: https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=&ved=2ahUKEwiW28Dmk4vqAhXS4KYKHZvADy4QFjABegQIAhAB&url=https%3A%2F%2Fgo.thalesesecurity.com%2Frs%2F480-LWA-970%2Fimages%2F2019-DTR-Global-USL-Web.pdf&usg=AOvVaw2rKeGVWQgkIV7M0vjnCo1g, https://secure2.sophos.com/en-us/medialibrary/Gated%20Assets/white%20papers/the-state-of-encryption-today-wpna.pdf?cmp=701j0000001WskZAAS, www.businesswire.com/news/home/20190221005061/en/Survey-83-Percent-U.S.-Organizations-Accidentally-Exposed, https://content.fireeye.com/apt/rpt-apt38"
             
@@ -5739,6 +5768,8 @@ category Hardware {
         | unresponsive
 
         & hardwareAdditions 
+            tactic info: "Initial Access"
+            technique info: "T1200 - Hardware Additions"
 
         | attemptExfiltrationOverPhysicalMedium @hidden
             ->  exfiltrationOverPhysicalMedium
@@ -5776,6 +5807,8 @@ category Hardware {
                 os.attemptAccessibilityFeatures
             
         & hardwareAdditions 
+            tactic info: "Initial Access"
+            technique info: "T1200 - Hardware Additions"
             user info: "Adversaries may introduce computer accessories, computers, or networking hardware into a system or network that can be used as a vector to gain access." 
             +>  os.executeCode,
                 os.attemptGatekeeperBypass,
@@ -5785,6 +5818,7 @@ category Hardware {
     asset MobileDevice extends Computer {
         
         | exploitationForInitialAccess
+            tactic info: "Initial Access"
         user info: "T1664 - Exploitation for Initial Access"
         -> os.manInTheMiddle
         
@@ -5839,19 +5873,23 @@ category AdversaryPreparation {
     asset AttackPreparation {
         
         | developMalware
+            tactic info: "Resource Development"
         user info: "T1587.001 - Develop Capabilities: Malware"
         -> obtainTool,
         browser.installExtensions
         
         | obtainTool
+            tactic info: "Resource Development"
         user info: "T1588.002 - Obtain Capabilities: Tool"
         -> victimRecon.identifyBusinessTempo
         
         | obtainVulnerabilities
+            tactic info: "Resource Development"
         user info: "T1588.006 - Obtain Capabilities: Vulnerabilities"
         -> mobileDevice.exploitationForInitialAccess
         
         | obtainMalware
+            tactic info: "Resource Development"
         user info: "T1588.001 - Obtain Capabilities: Malware"
         -> browser.installExtensions
         
@@ -5867,10 +5905,12 @@ category AdversaryPreparation {
     asset VictimOrganizationRecon {
         
         | identifyBusinessTempo
+            tactic info: "Reconnaissance"
         user info: "T1591.003 - Gather Victim Org Information: Identify Business Tempo"
         -> determinePhysicalLocations
         
         | determinePhysicalLocations
+            tactic info: "Reconnaissance"
         user info: "T1591.001 - Gather Victim Org Information: Determine Physical Locations"
         -> hardwareAddition.physicalAccess
         
