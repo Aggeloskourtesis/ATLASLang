@@ -842,10 +842,11 @@ def main():
 
     export_mapping_table(
         attack_graph,
-        performed,
+        [node.full_name for node in attacker_actions if node is not None],
         ENTRY_POINT,
         ATTACK_PATH,
         AUXILIARY_STEPS,
+        graph_snapshot=graph_snapshot,
         scenario_name=Path(__file__).stem,
     )
 
